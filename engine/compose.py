@@ -261,12 +261,28 @@ def compose(folder, preview=False):
         if not flashes:
             flashes = [(0.25, 1.0)] if intro > 0.5 else []
             flashes.append((min(speech_end + 0.35, total - 1.2), 0.7))
+        real = ROOT / 'brand/sfx/library/lightning-237994.mp3'   # Pixabay (see brand/sfx/LICENSES.md)
+        if real.exists():
+            strike = ff_audio(real)
+            crack = 1.70                                          # the strike sits 1.7 s into the file
+            pre = 0.25                                            # keep a little of the build-up before it
+            strike = strike[int((crack - pre) * SR):int((crack + 7.5) * SR)]
+            strike *= np.minimum(1, np.arange(len(strike)) / (0.08 * SR))
+            strike *= np.minimum(1, (len(strike) - np.arange(len(strike))) / (2.0 * SR))
         for k, (t0, strength) in enumerate(flashes):
-            th_y = thunder(seed=7 + k)
-            th_y = th_y * rel(th_y[:int(1.5 * SR)], av['thunder_db']) * strength
-            d = int((t0 + 0.12) * SR)                       # sound follows the flash a little
+            if real.exists():
+                th_y = strike
+                d = int((t0 - pre + 0.05) * SR)                   # crack lands with the flash
+                loud = th_y[int(pre * SR):int((pre + 2.5) * SR)]
+            else:
+                th_y = thunder(seed=7 + k)
+                d = int((t0 + 0.12) * SR)                         # sound follows the flash a little
+                loud = th_y[:int(1.5 * SR)]
+            th_y = th_y * rel(loud, av['thunder_db']) * strength
+            if d < 0:
+                th_y, d = th_y[-d:], 0
             seg = th_y[:max(0, n - d)]
-            duck = 1 - 0.55 * env[d:d + len(seg)]           # never fights the voice
+            duck = 1 - 0.7 * env[d:d + len(seg)]                  # never fights the voice
             mixb[d:d + len(seg)] += seg * duck
     mname = reel.get('music')
     if mname and mname != 'none':

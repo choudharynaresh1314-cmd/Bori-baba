@@ -74,6 +74,7 @@ avatar:                      # post-production of ElevenLabs avatar clips (engin
   captions_center_y: 1385    # same caption line as the still reels
   intro_zoom: 0.06           # storm intro starts 6% closer on the first frame and settles
   # levels in dB relative to Baba's speaking voice (the mix is then mastered to audio.loudness)
-  thunder_db: -8             # thunder roll (ducked to ~45% while Baba speaks)
-  music_gap_db: -11          # music where nobody speaks (Naresh: up in the gaps)
-  music_under_db: -21        # music under Baba's voice (Naresh: low under dialogue)
+  # Naresh, 21 Dec 2026: "all these sounds should be low and dialogue needs to be clearly heard"
+  thunder_db: -13            # lightning/thunder (Pixabay strike, brand/sfx/library), ducked to 30% under the voice
+  music_gap_db: -16          # music where nobody speaks (up in the gaps, still low)
+  music_under_db: -26        # music under Baba's voice

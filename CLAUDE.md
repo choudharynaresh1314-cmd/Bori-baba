@@ -114,6 +114,9 @@ script, and once he has approved it and sent the audio, make the video.
    thunder), word-by-word captions, the name, music from `brand/music/library` (Naresh's
    Pixabay tracks, see brand/music/LICENSES.md) **low under the voice and up in the gaps**
    (theme `avatar` levels are relative to Baba's voice), mastered to about -14 LUFS.
+   Lightning = the Eka Files storm sound (Pixabay 237994, `brand/sfx/library`, crack lined up
+   with each flash). Naresh, 21 Dec 2026: every background sound stays low, the dialogue must
+   always be clearly heard (measured: storm intro ~5 dB under his speech, music bed ~9 dB under).
 4. QA the check sheet (captions off the mouth, sky flash only in the sky), then deliver as below.
 - **Nothing painted may look frozen** (Naresh, 21 Dec 2026: a still lightning bolt "does not look
   realistic at all"). The avatar model animates only Baba. So: mostly choose scenes where nothing
