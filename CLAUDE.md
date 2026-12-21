@@ -72,8 +72,10 @@ script, and once he has approved it and sent the audio, make the video.
   never offer other rooms or effects, and don't present dry takes. To keep the dry card out of
   the chat, build it on the canvas instead of `creative_generate_speech`: two 1-take tts nodes
   (`creative_add_flow_node`, voice/model from `brand/voice.yaml`), each wired to its own hall
-  audio-effects node, then one `creative_run_flow_nodes` call on all four (untested: if the dry
-  takes still show, point him to the echo card).
+  audio-effects node, then `creative_run_flow_nodes` on the **effects nodes only**, with
+  generations_count 1: an effects node renders its own upstream tts take, so this shows one echo
+  card. Running the tts node too generates and charges the voice twice (tested 21 Dec 2026).
+  Wait for the run to finish (one status check) before wiring the echoed take into a video node.
 
 ## Making the video (once he sends the audio)
 1. Setup (once per session): `pip install -r requirements.txt --break-system-packages`,
