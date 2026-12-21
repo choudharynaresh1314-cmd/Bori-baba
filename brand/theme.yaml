@@ -18,13 +18,22 @@ font: brand/fonts/AnekDevanagari.ttf   # Anek Devanagari (SIL OFL), Hindi + Engl
 canvas: {width: 1200, height: 2133, image_y: 400}
 shots:
   wide:   {scale: 0.90, center: [600, 1066]}   # whole Baba + lantern
-  medium: {scale: 1.35, center: [575, 1000]}   # hood to knees (default for most lines)
+  medium: {scale: 1.15, center: [600, 1050]}   # hood to hands (default for most lines)
   close:  {scale: 2.00, center: [565, 890]}    # face + padlock (punchlines)
 drift: 0.04                   # slow push-in over each line (4%)
 cycle: [medium, wide, medium, close]   # default shot per line when a line sets none (punch -> close)
 
+motion:                       # the seated body (engine/motion.py)
+  sway_deg: 0.45              # slow lean of the whole body
+  breath_px: 4                # rise of the hood tip on each breath
+  breath_period: 3.8
+  head_tilt_deg: 1.8          # head tilt held through a line, alternating sides
+  head_nod_px: 10             # nod on the padlock line and the punchline
+  speech_bob_px: 3            # head bob with the voice
+  hand_tap_px: 11             # small hand lifts on the beats of speech
+  hand_raise_px: 24           # bigger lift: right hand on the padlock line, both on the punchline
+
 ambient:
-  breathing: {amount: 0.005, period: 3.6}     # vertical scale, anchored at the floor
   smoke: {alpha: 0.22, speed: 38}             # haze drifting up (video px per second)
   lantern: {strength: 0.42, radius: 330}      # warm flickering glow around the lantern
   dust: {count: 55, alpha: 0.55}              # floating specks in the light

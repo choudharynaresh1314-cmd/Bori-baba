@@ -70,9 +70,18 @@ script, and once he has approved it and sent the audio, make the video.
 
 ## The look (locked in `brand/theme.yaml`, art in `character/`)
 - `character/master.png` is the locked Baba image; `character/baba.yaml` holds the measured
-  mouth, padlock, lantern and floor positions. The seven lip-sync mouth shapes are made from
-  the master itself by `engine/mouths.py` (jaw drop + dark mouth in the beard). If the master
-  is ever replaced, re-measure every coordinate and check `python engine/preview.py`.
+  mouth, padlock, lantern, floor, figure outline, neck, head and hand positions. The seven
+  lip-sync mouth shapes are made from the master itself by `engine/mouths.py` (jaw drop + dark
+  mouth in the beard). If the master is ever replaced, re-measure every coordinate and check
+  `python engine/preview.py`.
+- **Hood over the mouth** (Naresh, 21 Dec 2026): the hood's frayed edge is pulled down over the
+  upper lip (`cover:` in baba.yaml, `mouths.apply_cover`), so only part of the lower lip and the
+  beard show; the jaw moving under the cloth sells the lip sync. Keep it on.
+- **He moves while sitting** (Naresh, 21 Dec 2026; `engine/motion.py`, sizes in theme.yaml ->
+  `motion`): slow body sway, breathing, head tilt to a different side each line (straight on the
+  punchline), head bob with the voice, a nod on the padlock line and the punchline, hand taps on
+  the knees on the beats of speech, the right hand lifting on the padlock line and both hands on
+  the punchline. The medium shot shows the hands; the close shot doesn't.
 - Shots: `wide` (whole Baba + lantern), `medium` (default), `close` (face + padlock, used for
   punchlines). Hard cuts on new lines, slow push-in, breathing, drifting smoke, flickering
   lantern, dust, grain, vignette.
@@ -87,8 +96,9 @@ script, and once he has approved it and sent the audio, make the video.
   Mixed with ducking, mastered to about -14 LUFS.
 
 ## Known limits
-- Lip sync is phoneme-based on a still image (no head turns or hand gestures); the beard and
-  hood shadow make it read naturally at phone size. Rhubarb runs without dialog text because
+- Movement is a warp of one still image: small lifts, tilts and nods only. Big gestures
+  (pointing, raising a hand to the padlock, turning the head) would need a new image per pose or
+  AI video. Lip sync is phoneme-based on the jaw under the hood. Rhubarb runs without dialog text because
   its word list is English.
 - Caption word timing is estimated from pauses; per-line audio files make it tighter.
 - `reels/2026-12-21-demo-salary` uses a robotic espeak-ng test voice only to show the look.

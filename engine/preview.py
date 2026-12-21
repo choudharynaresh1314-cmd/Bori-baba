@@ -44,7 +44,7 @@ def main():
     m = st.ch['mouth']
     x0, y0, x1, y1 = m['box'][0] - 40, m['box'][1] - 40, m['box'][2] + 40, m['box'][3] + 60
     img = np.asarray(Image.open(ROOT / 'character' / st.ch['image']).convert('RGB'))
-    states = mouths.make_all(img, m)
+    states = {k: mouths.apply_cover(v, st.ch.get('cover')) for k, v in mouths.make_all(img, m).items()}
     row = []
     for s in mouths.STATES:
         c = cv2.resize(states[s][y0:y1, x0:x1], None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC)

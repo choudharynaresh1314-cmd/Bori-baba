@@ -91,3 +91,42 @@ def mouth_diffs(states, m):
     x0, y0, x1, y1 = m['box']
     base = states['closed'][y0:y1, x0:x1].astype(np.int16)
     return {s: float(np.abs(states[s][y0:y1, x0:x1].astype(np.int16) - base).mean()) for s in STATES}
+
+
+def apply_cover(img, c):
+    """Pull the hood's frayed front edge down over the mouth (static, applied to every mouth
+    state). Hood rows between `top` and the old edge are stretched down to the new edge, so the
+    real fringe hangs over the upper lip; a soft shadow falls on what is left visible below it.
+    c = character/baba.yaml -> cover: top, points [[x, old_edge_y, new_edge_y], ...], shadow."""
+    if not c or not c.get('enabled', True):
+        return img
+    H, W = img.shape[:2]
+    pts = np.array(c['points'], np.float32)
+    x0, x1 = int(pts[:, 0].min()), int(pts[:, 0].max())
+    xs = np.arange(x0, x1 + 1, dtype=np.float32)
+    es = np.interp(xs, pts[:, 0], pts[:, 1])
+    en = np.interp(xs, pts[:, 0], pts[:, 2])
+    rng = np.random.default_rng(c.get('seed', 3))
+    jag = cv2.GaussianBlur(rng.standard_normal((1, len(xs))).astype(np.float32), (0, 0), 3)[0]
+    en = en + jag / (np.abs(jag).max() + 1e-6) * float(c.get('jag', 3)) * (en > es + 1)
+    top = float(c['top'])
+    y1 = int(en.max()) + int(c.get('shadow_px', 26)) + 2
+    Y = np.arange(0, y1, dtype=np.float32)[:, None]
+    ES, EN = es[None, :], en[None, :]
+    src_y = np.where(Y < top, Y, np.where(Y <= EN, top + (Y - top) * (ES - top) / np.maximum(EN - top, 1), Y))
+    src_x = np.broadcast_to(xs[None, :], src_y.shape).astype(np.float32)
+    roi = cv2.remap(img, src_x, src_y.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    # inside the fringe, what shows between the threads is face in the hood's shadow: darken
+    # every pixel that isn't a bright thread, so the threads read against dark
+    Fz = float(c.get('fringe_px', 34))
+    zone = np.clip((Y - (EN - Fz)) / Fz, 0, 1) * (Y <= EN) * np.clip((EN - ES) / 20, 0, 1)
+    lum = cv2.cvtColor(roi, cv2.COLOR_RGB2GRAY).astype(np.float32)
+    dark = 1 - np.clip((lum - 85) / 70, 0, 1)
+    roi = (roi.astype(np.float32) * (1 - float(c.get('fringe_dark', 0.7)) * zone * dark)[..., None]).astype(np.uint8)
+    # shadow on the face just below the new edge
+    S = float(c.get('shadow_px', 26)); s = float(c.get('shadow', 0.45))
+    k = np.clip(1 - (Y - EN) / S, 0, 1) * (Y > EN) * s * np.clip((EN - ES) / 20, 0, 1)
+    roi = (roi.astype(np.float32) * (1 - k[..., None])).astype(np.uint8)
+    out = img.copy()
+    out[:y1, x0:x1 + 1] = roi
+    return out

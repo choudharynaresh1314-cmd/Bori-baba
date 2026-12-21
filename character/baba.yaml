@@ -10,6 +10,31 @@ padlock: [585, 790]       # centre of the padlock pendant (glint on `lock:` line
 lantern: [1122, 730]      # lantern flame (flicker glow)
 floor_y: 1290             # breathing is anchored here (the body "rises" from the floor)
 
+# Body movement (engine/motion.py). Positions in master px; sizes are in brand/theme.yaml -> motion.
+motion:
+  figure: [[550, 0], [800, 290], [960, 560], [1110, 830], [1195, 1310], [5, 1310], [35, 1150],
+           [25, 880], [150, 610], [300, 340]]     # outline of the seated figure
+  feather: 40
+  base: [580, 1280]       # the body sways around this point
+  top_y: 0                # breathing lifts most at the hood tip, nothing at the base
+  neck: [560, 470]        # the head tilts around this point
+  head: {center: [560, 250], radius: [260, 250]}
+  hands:
+    left:  {center: [470, 1165], radius: 95}    # viewer's left hand on the knee
+    right: {center: [1005, 1100], radius: 95}
+
+# Hood pulled down over the mouth: the frayed edge hangs over the upper lip, so only part of
+# the lower lip and the beard show; the jaw movement reads under the cloth.
+cover:
+  enabled: true
+  top: 40                 # hood rows from here down to the old edge are stretched to the new edge
+  # [x, old fringe-tip y, new fringe-tip y]: the frayed edge drapes lowest over the mouth
+  points: [[450, 342, 342], [470, 336, 352], [500, 330, 370], [530, 312, 380], [560, 302, 383],
+           [600, 299, 381], [640, 306, 372], [680, 318, 356], [700, 328, 344], [718, 336, 336]]
+  jag: 2                  # unevenness of the cut below the fringe (px)
+  shadow: 0.45            # shadow the cloth casts on the lip/beard below it
+  shadow_px: 26
+
 mouth:
   center: [558, 368]      # middle of the lip line
   lip_line: 367.5         # y where the lips meet
@@ -26,9 +51,9 @@ mouth:
   teeth_color: [56, 48, 42]
   # drop = how far the lower lip moves (px); width = opening width vs the closed mouth
   states:
-    slight:  {drop: 5.5, width: 0.95}
-    open:    {drop: 11.0, width: 1.0, teeth: true}
-    wide:    {drop: 15.5, width: 1.08, teeth: true}
-    rounded: {drop: 11.0, width: 0.72}
-    pucker:  {drop: 6.5, width: 0.55}
-    fv:      {drop: 3.0, width: 0.9}
+    slight:  {drop: 6.5, width: 0.95}
+    open:    {drop: 13.0, width: 1.0, teeth: true}
+    wide:    {drop: 18.0, width: 1.08, teeth: true}
+    rounded: {drop: 13.0, width: 0.72}
+    pucker:  {drop: 7.5, width: 0.55}
+    fv:      {drop: 3.5, width: 0.9}

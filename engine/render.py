@@ -32,6 +32,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
 import mouths   # noqa: E402
+from motion import Motion   # noqa: E402
 import sounds   # noqa: E402
 import timing   # noqa: E402
 
@@ -155,6 +156,7 @@ class Studio:
         a[-fb:, 0] = np.linspace(1, 0, fb) ** 1.5
         a = a[..., None]
         states = mouths.make_all(img, self.ch['mouth'])
+        states = {k: mouths.apply_cover(v, self.ch.get('cover')) for k, v in states.items()}
         self.mouth_change = mouths.mouth_diffs(states, self.ch['mouth'])
         self.canvas = {}
         for s, im in states.items():
@@ -170,6 +172,7 @@ class Studio:
         Y, X = np.mgrid[0:H // q, 0:W // q].astype(np.float32)
         d2 = (X - lx) ** 2 + (Y - ly) ** 2
         self.glow_q = (np.exp(-d2 / (r * r)) + 0.35 * np.exp(-d2 / ((r * 2.4) ** 2))).astype(np.float32)
+        self.motion = Motion(self.ch, self.th, (W, H), iy)
 
     def _build_layers(self):
         W, H, k = self.W, self.H, self.k
@@ -197,6 +200,8 @@ class Studio:
                          ph=rng.uniform(0, 6.28, n), r=rng.choice([1, 1, 2, 2, 3], n) * max(k, 0.5),
                          tw=rng.uniform(0.4, 1.6, n))
         self.dust_layer = np.zeros((H, W, 3), np.uint8)
+        self.xs = np.arange(W, dtype=np.float32)
+        self.ys = np.arange(H, dtype=np.float32)
         # vignette
         Y, X = np.mgrid[0:H, 0:W].astype(np.float32)
         rr = ((X - W / 2) / (W * 0.62)) ** 2 + ((Y - H * 0.45) / (H * 0.62)) ** 2
@@ -236,10 +241,18 @@ class Studio:
                 + 0.05 * math.sin(2 * math.pi * 7.9 * t + p[2]) * math.sin(2 * math.pi * 0.6 * t + p[3]))
 
     # ---- one frame
-    def frame(self, t, state, M, glint=0.0):
+    def frame(self, t, state, M, glint=0.0, disp=None):
         W, H = self.W, self.H
         amb = self.th['ambient']
-        fr = cv2.warpAffine(self.canvas[state], M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        if disp is None:
+            fr = cv2.warpAffine(self.canvas[state], M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        else:   # camera (scale + shift) and body movement in one remap
+            Mi = cv2.invertAffineTransform(M)
+            px = np.tile((Mi[0, 0] * self.xs + Mi[0, 2])[None, :], (H, 1))
+            py = np.tile((Mi[1, 1] * self.ys + Mi[1, 2])[:, None], (1, W))
+            d = cv2.remap(disp, px / 4, py / 4, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            fr = cv2.remap(self.canvas[state], px - d[..., 0], py - d[..., 1], cv2.INTER_LINEAR,
+                           borderMode=cv2.BORDER_REPLICATE)
         # lantern glow
         Mq = M.copy(); Mq[:, 2] /= 4; Mq[:, :2] *= 1.0
         g = cv2.warpAffine(self.glow_q, Mq, (W // 4, H // 4), flags=cv2.INTER_LINEAR)
@@ -270,7 +283,10 @@ class Studio:
         fr = cv2.add(fr, self.dust_layer)
         # padlock glint
         if glint > 0:
-            px, py = self.apply(M, (self.ch['padlock'][0] - 22, self.ch['padlock'][1] + self.iy - 30))
+            gx, gy = self.ch['padlock'][0] - 22, self.ch['padlock'][1] + self.iy - 30
+            if disp is not None:
+                ddx, ddy = self.motion.at(disp, gx, gy); gx += ddx; gy += ddy
+            px, py = self.apply(M, (gx, gy))
             L = int(70 * self.k * glint) + 1
             star = np.zeros_like(fr)
             c = (int(255 * glint), int(235 * glint), int(190 * glint))
@@ -422,7 +438,8 @@ def render(folder, preview=False):
         flag = '  WARNING: too fast' if pace > 8 else ('  WARNING: mouth barely moves' if pace < 2 else '')
         print(f'  mouth pace line {i}: {pace:.1f} changes/s{flag}')
     print('  mouth change vs closed: ' + ', '.join(f'{s} {v:.1f}' for s, v in studio.mouth_change.items()))
-    for s_, lo in (('slight', 4), ('open', 7), ('wide', 9)):
+    covered = studio.ch.get('cover', {}).get('enabled', False)    # hood over the mouth: only the jaw shows
+    for s_, lo in ((('slight', 2), ('open', 3), ('wide', 3.5)) if covered else (('slight', 4), ('open', 7), ('wide', 9))):
         if studio.mouth_change[s_] < lo:
             print(f'  lip sync WARNING: {s_} mouth too subtle ({studio.mouth_change[s_]:.1f} < {lo}) - raise its drop in character/baba.yaml')
 
@@ -465,6 +482,7 @@ def render(folder, preview=False):
     if reel.get('end_card', True):
         sfx.append((speech_end + 0.05, 'clank'))
 
+    studio.motion.make_plan(times, words, punches, glints, y, SR, fps, nF)
     audio = mix(th, reel, y, sfx, total, reel.get('music', 'drone'))
     wav = out_dir / f'{name}_audio.wav'
     sf.write(wav, audio, SR)
@@ -536,13 +554,13 @@ def render(folder, preview=False):
                     d = math.exp(-(t - tp) / 0.12)
                     zoom *= 1 + 0.07 * d
                     shake = (14 * k * d * math.sin(2 * math.pi * 17 * (t - tp)), 9 * k * d * math.sin(2 * math.pi * 13 * (t - tp) + 1))
-            breath = 1 + amb['breathing']['amount'] * math.sin(2 * math.pi * t / amb['breathing']['period'])
-            M = studio.matrix(shot, zoom, breath, shake)
+            M = studio.matrix(shot, zoom, 1.0, shake)
+            disp = studio.motion.field(studio.motion.amplitudes(t, f))
             gl = 0.0
             for tg in glints:
                 if 0 <= t - tg < 0.6:
                     gl = max(gl, math.sin(math.pi * (t - tg) / 0.6))
-            fr = studio.frame(t, states[f] if f < len(states) else 'closed', M, glint=gl)
+            fr = studio.frame(t, states[f] if f < len(states) else 'closed', M, glint=gl, disp=disp)
 
             in_end = end_imgs is not None and t >= end_t0
             # name
