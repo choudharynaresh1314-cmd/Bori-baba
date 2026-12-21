@@ -361,7 +361,7 @@ def compose(folder, preview=False):
     check_times = sorted({0.1, 0.3, intro + 0.05} | {intro + (words[ch[0]]['start'] + words[ch[-1]]['end']) / 2 for ch in chunks} | {total - 0.3})
     checks = {}
     first = frames[0]
-    living = LivingSky(first) if reel.get('living_sky') else None
+    living = LivingSky(first, others=frames[::5]) if reel.get('living_sky') else None
     if living is not None:
         print(f'  living sky: painted bolt {"found, hidden between flashes" if living.has_bolt else "none"}; '
               f'horizon y {living.ridge.min()}-{living.ridge.max()}')

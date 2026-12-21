@@ -37,8 +37,9 @@ script, and once he has approved it and sent the audio, make the video.
   padlock/sandals/hood hold. The avatar clip comes back 1088x1190 at 25 fps (near-square), so
   every reel needs vertical 1080x1920 framing in post (never crop the sides: the stick and
   lantern sit at the edges). Sound effects (`eleven_text_to_sound_v3`) ~28 credits each; a 30 s music track
-  (`eleven_music_v2_5`) ~825. The ElevenLabs outputs can't be downloaded from this workspace:
-  Naresh downloads the clip/sounds from the card and sends them here.
+  (`eleven_music_v2_5`) ~825. **Downloads work now** (Naresh allowed elevenlabsusercontent.com,
+  21 Dec 2026): pull every clip/voice yourself with `curl` from the `download_url` that
+  `creative_get_flow_run_status` returns; never ask him to download and send.
   **Baba's voice is locked** (Naresh, 21 Dec 2026) in `brand/voice.yaml`: the designed voice
   "Bori Baba - draft 3 (rough)" (`Rl5T5Vuf12MojNsdXO3c`) on `eleven_v3`, default settings, **no
   audio tags** (shouting/angry/deep-voice/sarcastic/chuckle tags changed the voice or made it
@@ -105,7 +106,7 @@ script, and once he has approved it and sent the audio, make the video.
 1. Scene: the master as reference in an image model (Nano Banana 3, 9:16, 2K: real charge about
    230 credits, half the estimate), then check it against `character/prompt.md`. A 9:16 image
    gives a 9:16 clip. Talking video: `heygen-avatar6-turbo` from that image + the echoed voice.
-2. Naresh downloads the clip and sends it. Reel folder `reels/YYYY-MM-DD-slug/` with
+2. Download the clip yourself (download_url, see above). Reel folder `reels/YYYY-MM-DD-slug/` with
    `kind: avatar` reel.yaml (see the docstring in engine/compose.py), `clip.mp4`, and
    `words.json` = the ElevenLabs word timings of the voice generation (from
    `creative_get_flow_run_status` media[].words; the engine re-aligns them to the clip audio).

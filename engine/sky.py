@@ -13,20 +13,19 @@ import numpy as np
 
 
 class LivingSky:
-    def __init__(self, frame, drift_px_s=2.2, billow_px=3.0, glow_dim=0.38):
+    def __init__(self, frame, drift_px_s=2.2, billow_px=3.0, glow_dim=0.55, others=()):
+        """frame: the first frame; others: more frames of the clip, so Baba's outline covers
+        everywhere he moves to (the sky is never drawn over him)."""
         self.H, self.W = frame.shape[:2]
         H, W = self.H, self.W
         f = frame.astype(np.float32)
         hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
         sat = hsv[..., 1].astype(np.float32)
         lum = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY).astype(np.float32)
-        hue = hsv[..., 0]
-        warm = ((hue <= 35) | (hue >= 172)) & (sat > 50) & (lum > 30)   # Baba, stick, lantern light (not the lavender glow)
-        # Baba's whole outline: close the warm pixels and fill the holes (the dark hood opening, his face)
-        cl = cv2.morphologyEx(warm.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
-        ff = cl.copy(); m2 = np.zeros((H + 2, W + 2), np.uint8)
-        cv2.floodFill(ff, m2, (0, 0), 1)
-        warm = warm | (cl > 0) | (ff == 0)
+        warm = self._outline(frame)
+        for o in others:                                           # everywhere he moves to during the clip
+            warm |= self._outline(o)
+        not_baba = cv2.GaussianBlur((~warm).astype(np.float32), (0, 0), 4)   # soft, tight: 0 on Baba
 
         # horizon: per column, the strongest bright-above / dark-below edge in the middle band
         # (dark storm clouds are dark too, so darkness alone can't find it), median-smoothed
@@ -40,11 +39,12 @@ class LivingSky:
         ridge = cv2.GaussianBlur(ridge.astype(np.float32)[None], (0, 0), 60).ravel().astype(int)   # no steps
         yy = np.arange(H)[:, None]
         above = yy < ridge[None, :] - 4
-        sky = above & ~cv2.dilate(warm.astype(np.uint8), np.ones((15, 15), np.uint8)).astype(bool)
+        # wide margin: the moonlit rim on his hood is pale, not warm; it must never drift into the sky
+        sky = above & ~cv2.dilate(warm.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (35, 35))).astype(bool)
         fade = np.clip((ridge[None, :] - 4 - yy) / 40.0, 0, 1)            # drift fades out toward the ridge
         self.sky = cv2.GaussianBlur(sky.astype(np.float32), (0, 0), 3) * fade
         # the flash lights everything up there that isn't Baba (no wide margin, or he gets a dark halo)
-        self.flash_mask = cv2.GaussianBlur((above & ~warm).astype(np.float32), (0, 0), 2)
+        self.above = above
         self.ridge = ridge
 
         # the painted bolt: much brighter than its surroundings, colourless, thin, in the sky
@@ -63,28 +63,48 @@ class LivingSky:
         # the bolt's glow on the clouds: a soft blob around it, dimmed while there's no flash
         glow = np.zeros((H, W), np.float32)
         if self.has_bolt:
-            ys, xs = np.nonzero(keep)
+            # the glow belongs to the main bolt only (its biggest piece and what's near it),
+            # not to every bright cloud edge, or half the sky gets dimmed
+            n2, lab2, st2, cen2 = cv2.connectedComponentsWithStats(keep, 8)
+            big = 1 + int(np.argmax(st2[1:, 4]))
+            near = [i for i in range(1, n2) if np.hypot(*(cen2[i] - cen2[big])) < 260]
+            sel = np.isin(lab2, near)
+            self.bolt_mask = cv2.dilate(sel.astype(np.uint8), np.ones((9, 9), np.uint8))
+            ys, xs = np.nonzero(sel)
             cx, cy = xs.mean(), ys.mean()
-            rx, ry = max(60, (xs.max() - xs.min()) * 0.9), max(60, (ys.max() - ys.min()) * 0.9)
+            rx, ry = max(70, (xs.max() - xs.min()) * 0.8), max(70, (ys.max() - ys.min()) * 0.8)
             g = np.exp(-(((np.arange(W)[None] - cx) / rx) ** 2 + ((np.arange(H)[:, None] - cy) / ry) ** 2))
-            glow = (g * self.sky).astype(np.float32)
+            above_f = cv2.GaussianBlur(above.astype(np.float32), (0, 0), 6)
+            glow = (g * above_f * not_baba).astype(np.float32)
             self.flash_center = (cx, cy)
         else:
             self.flash_center = (W * 0.7, H * 0.25)
         self.glow = glow
-        self.hide = np.clip(cv2.GaussianBlur(self.bolt_mask.astype(np.float32), (0, 0), 2) + glow, 0, 1).astype(np.float32)
+        self.hide = (np.clip(cv2.GaussianBlur(self.bolt_mask.astype(np.float32), (0, 0), 2) + glow, 0, 1) * not_baba).astype(np.float32)
         self.original = frame.copy()
         self.dark_plate = (clean.astype(np.float32) * (1 - glow_dim * glow[..., None])).astype(np.uint8)
-        # a sky-only source for the drift: Baba's outline above the ridge filled with sky
-        hole = (~sky.astype(bool) & above).astype(np.uint8)
-        small = cv2.resize(self.dark_plate, (W // 4, H // 4))
-        hs = cv2.resize(hole, (W // 4, H // 4), interpolation=cv2.INTER_NEAREST)
-        filled = cv2.resize(cv2.inpaint(small, cv2.dilate(hs, np.ones((5, 5), np.uint8)), 5, cv2.INPAINT_TELEA), (W, H))
-        self.src = np.where(hole[..., None] > 0, filled, self.dark_plate)
+        # the drift source is the sky itself; the drift fades to nothing near Baba (within ~170 px),
+        # so nothing ever has to be invented behind him (an invented fill showed as a pale ring)
+        self.src = self.dark_plate
+        far = cv2.distanceTransform((~warm).astype(np.uint8), cv2.DIST_L2, 5)
+        self.taper = np.clip((far - 12) / 160.0, 0, 1).astype(np.float32)
         self.drift, self.billow = drift_px_s, billow_px
         top = max(1, int(self.ridge.max()))
         self.depth = np.clip(1 - np.arange(H, dtype=np.float32) / top, 0, 1)[:, None]   # 1 at top, 0 at ridge
         self.top = top
+
+    def _outline(self, img):
+        """Baba's whole outline in one frame: warm pixels (him, the stick, lantern light; not the
+        lavender storm glow), closed, with the holes (the dark hood opening, his face) filled."""
+        H, W = img.shape[:2]
+        hv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+        lu = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        hu, sa = hv[..., 0], hv[..., 1]
+        w = ((hu <= 35) | (hu >= 172)) & (sa > 50) & (lu > 30)
+        cl = cv2.morphologyEx(w.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
+        ff = cl.copy(); m2 = np.zeros((H + 2, W + 2), np.uint8)
+        cv2.floodFill(ff, m2, (0, 0), 1)
+        return w | (cl > 0) | (ff == 0)
 
     def frame(self, fr, t, flash=0.0):
         """Return fr with the living sky (flash 0..1 from the compositor's lightning timing)."""
@@ -93,6 +113,8 @@ class LivingSky:
         d = self.depth[:top]
         dx = -self.drift * t * (0.35 + 0.65 * d) + self.billow * np.sin(gy / 140 + t * 0.35) * np.cos(gx / 210 - t * 0.22)
         dy = 0.6 * self.billow * np.sin(gx / 170 + t * 0.28)
+        tp = self.taper[:top]
+        dx, dy = dx * tp, dy * tp
         moved = cv2.remap(self.src[:top], gx - dx, gy - dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         out = fr.copy()
         # hide the painted bolt everywhere it is (also its base at the horizon), dim its glow
@@ -107,7 +129,8 @@ class LivingSky:
             out[:top] = (out[:top] * (1 - ra) + self.original[:top] * ra).astype(np.uint8)
             cx, cy = self.flash_center
             rad = np.exp(-(((gx - cx) / (W * 0.6)) ** 2 + ((gy - cy) / (H * 0.25)) ** 2))[..., None]
-            lift = (0.22 * rad + 0.05) * flash * self.flash_mask[:top, :, None]
+            fm = cv2.GaussianBlur((self.above[:top] & ~self._outline(fr)[:top]).astype(np.float32), (0, 0), 2)
+            lift = (0.22 * rad + 0.05) * flash * fm[..., None]           # up to his outline in this very frame
             o = out[:top].astype(np.float32)
             o = 255 - (255 - o) * (1 - lift * np.array([1.0, 0.97, 0.93], np.float32))
             out[:top] = np.clip(o, 0, 255).astype(np.uint8)
