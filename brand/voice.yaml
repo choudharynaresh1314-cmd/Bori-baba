@@ -25,7 +25,8 @@ effect:                                  # applied to BOTH takes before Naresh h
                                          # Pin each take (creative_add_flow_asset_node), wire an audio-effects
                                          # node to each, run with generations_count 1 (else 4 identical copies).
   model_id: eleven_audio_effects         # flow node type: audio-effects, wired from the take
-  environment_id: hall                   # "big hall echo": booming, film-villain space
+  environment_id: hall                   # "big hall echo": booming, film-villain space. Naresh: always this,
+                                         # unless he says otherwise; no other rooms, no dry takes to review
   distance: 0.2
   send_level: 1.0
   pan: 0.0

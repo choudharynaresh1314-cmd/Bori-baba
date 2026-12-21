@@ -68,6 +68,12 @@ script, and once he has approved it and sent the audio, make the video.
 - Then record it in the locked voice (`brand/voice.yaml`): the lines as plain text with "…" at
   natural breath points, plus any phonetic spellings the voice needs (keep correct spelling in
   `say:` for captions). Put the hall echo on both takes, then show him those for his pick.
+  Naresh (21 Dec 2026): **unless he says otherwise, his audio is always Hall, distance 0.2 only**:
+  never offer other rooms or effects, and don't present dry takes. To keep the dry card out of
+  the chat, build it on the canvas instead of `creative_generate_speech`: two 1-take tts nodes
+  (`creative_add_flow_node`, voice/model from `brand/voice.yaml`), each wired to its own hall
+  audio-effects node, then one `creative_run_flow_nodes` call on all four (untested: if the dry
+  takes still show, point him to the echo card).
 
 ## Making the video (once he sends the audio)
 1. Setup (once per session): `pip install -r requirements.txt --break-system-packages`,
