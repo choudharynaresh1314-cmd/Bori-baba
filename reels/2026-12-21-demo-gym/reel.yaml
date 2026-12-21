@@ -1,0 +1,18 @@
+# DEMO (15 s): rendered with a robotic test voice (espeak-ng) only to show the look and the lip sync.
+title: "नए साल की gym membership"
+format: pravachan
+hook: "1 जनवरी वाले\n[[gym]] वालों के लिए"
+music: drone
+lines:
+  - say: "बेटा, नए साल पर gym की पूरे साल की membership मत लेना।"
+    audio: audio/01.mp3
+    shot: wide
+  - say: "क्योंकि gym वाले भी जानते हैं…"
+    audio: audio/02.mp3
+    shot: medium
+    lock: "जानते"
+  - say: "कि फ़रवरी में तुम्हारी जगह सिर्फ़ तुम्हारी EMI आएगी।"
+    audio: audio/03.mp3
+    punch: "EMI"
+caption: "नए साल का सबसे बड़ा donation: gym membership 😏 #boribaba"
+hashtags: "#boribaba #newyear #gym #desicomedy #hindi"
