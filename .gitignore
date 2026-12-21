@@ -1,0 +1,7 @@
+node_modules/
+output/
+brand/music/*.wav
+brand/sfx/*.wav
+__pycache__/
+.env
+*.log

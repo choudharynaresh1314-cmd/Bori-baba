@@ -1,0 +1,34 @@
+# Bori Baba — the only character. Locked master art (AI image supplied by Naresh, Dec 2026).
+# master.png is 1200x1310. Every coordinate below is in master.png pixels; re-measure all of
+# them if master.png is ever replaced (run `python engine/preview.py` and check the sheets).
+name: Bori Baba
+image: master.png
+
+# Where things are in the master
+face: [558, 330]          # camera focus for close shots (between nose and mouth)
+padlock: [585, 790]       # centre of the padlock pendant (glint on `lock:` lines)
+lantern: [1122, 730]      # lantern flame (flicker glow)
+floor_y: 1290             # breathing is anchored here (the body "rises" from the floor)
+
+mouth:
+  center: [558, 368]      # middle of the lip line
+  lip_line: 367.5         # y where the lips meet
+  half_width: 31          # half the mouth width (corners at x 527 and 590)
+  jaw_half_width: 95      # half-width of the jaw/beard block that drops with the mouth
+  lower_lip: 30           # lower lip + transition to the jaw (px)
+  jaw_hold: 60            # jaw moves fully for this many px below the lip line...
+  jaw_end: 150            # ...then fades out by here (beard bottom)
+  upper_lift: 0.28        # upper lip rises by this fraction of the drop
+  upper_band: 28
+  roi: [440, 300, 680, 540]   # region that may change (x0, y0, x1, y1)
+  box: [505, 345, 612, 400]   # mouth box used for QA close-ups and change numbers
+  inside_color: [22, 11, 9]
+  teeth_color: [56, 48, 42]
+  # drop = how far the lower lip moves (px); width = opening width vs the closed mouth
+  states:
+    slight:  {drop: 5.5, width: 0.95}
+    open:    {drop: 11.0, width: 1.0, teeth: true}
+    wide:    {drop: 15.5, width: 1.08, teeth: true}
+    rounded: {drop: 11.0, width: 0.72}
+    pucker:  {drop: 6.5, width: 0.55}
+    fv:      {drop: 3.0, width: 0.9}

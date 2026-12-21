@@ -1,0 +1,21 @@
+# Copy this folder to reels/YYYY-MM-DD-short-slug/ and fill it in. Content only: the look is
+# locked in brand/theme.yaml. Bori Baba has no religion and never talks about it; he never sells.
+title: "Short working title"
+format: pravachan            # pravachan | sawaal | kahani (Baba Ka Pravachan / Baba Se Sawaal / Baba Ki Kahaniyan)
+hook: "पहली लाइन\nदूसरी [[लाइन]]"   # optional; top text during line 1 (≤ 24 chars a line, [[word]] = gold)
+# question: "बाबा, ...?"     # Baba Se Sawaal: the follower's question card (replaces the hook)
+# asked_by: "— एक follower"
+audio: audio/full.mp3        # ONE ElevenLabs file for the whole reel, OR `audio:` on every line
+music: drone                 # drone (default) | hum (lighter, for stories) | none
+lines:
+  - say: "Exactly what Baba says in this line (captions come from this)"
+    # audio: audio/01.mp3    # per-line file (most accurate timing)
+    # shot: medium           # wide | medium | close (default cycles; punch lines go close)
+    # punch: true            # punchline: close shot, punch-in, shake, boom. Or a word: punch: "भूल"
+    # lock: true             # Baba's padlock: clank + glint. Or a word to land it on: lock: "बोलना"
+    # sfx: [{name: whoosh, at: "word"}]   # clank, boom, whoosh, ting
+    # captions: "text shown if it should differ from say (e.g. digits)"
+    # start: 3.2             # manual timing override in seconds of the audio file
+    # end: 6.8
+caption: "Instagram caption for the post"
+hashtags: "#boribaba #hindi #comedy"

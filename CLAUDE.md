@@ -1,0 +1,94 @@
+# Bori Baba: instructions for Claude
+
+This repo turns an idea into a finished vertical reel (1080x1920 MP4, Instagram first) for
+**Bori Baba**, Naresh's faceless Hindi Instagram character: a hooded man in old jute grain sacks
+with a rusty padlock on a rope, sitting by a lantern in a dark smoky room, giving short,
+deadpan, **sarcastic and funny** "pravachans" about everyday people. Bori Baba is AI-made
+(AI image + AI voice); his face stays in the hood's shadow. Naresh should never have to
+re-explain this: when he sends a prompt (a topic, a situation, a follower's question), write the
+script, and once he has approved it and sent the audio, make the video.
+
+## Hard rules (Naresh, Dec 2026)
+- **No religion, ever.** Bori Baba has no religion and never speaks about it: no gods, rituals,
+  scriptures, prayers, festivals' religious side, sadhus, gurus or real godmen. If a follower
+  asks a religious question, he dodges in character ("Upar wale ka department alag hai, Baba
+  sirf neeche walon ki bewakoofi sambhalta hai") and moves on.
+- **He mocks behaviour, not groups.** Targets: rishtedaar, office politics, bosses, greed, ego,
+  show-off, relationships, money habits, social hypocrisy, phone addiction. Never caste,
+  religion, region, gender, body, disability, politics or real named people.
+- **Baba never sells anything himself** (no merch, no products): a baba who sells gets called
+  "dhongi". Any brand collaboration later is a disclosed, self-aware joke, and never health,
+  wellness, astrology or money advice with "baba says it works" authority (ASCI treats an
+  AI-made authority figure endorsing claims as not allowed, even with a label).
+- **AI labels.** Every post gets Instagram's AI label; paid posts also need the ASCI ad label.
+- **Voice: ElevenLabs text-to-speech only.** Never video generation, voice design or voice
+  cloning (limited credits). One take per reel. This workspace cannot download from
+  ElevenLabs: Naresh downloads the MP3 and sends it. Baba's voice is not locked yet: audition
+  2-3 deep, calm male Hindi voices from the ElevenLabs voice library on the same lines, let
+  Naresh pick, then record the choice in `brand/voice.yaml` and keep it.
+- Short-form only (20-45 s). No long videos.
+
+## Writing the script (when Naresh sends a prompt)
+- Everyday spoken Hindi, like a voice note to a friend: whole sentences that connect into one
+  little story, not a list of separate lines, never bookish/"classroom teacher" Hindi or
+  clipped fragments. ये/वो, और, लेकिन. English words people really use (salary, boss,
+  increment, EMI, app) stay in English (Latin script in captions).
+- 4-7 lines, 20-45 s. Line 1 = hook (the viewer's situation or the follower's question in one
+  line). Build the setup, then **the punchline is the last line** (`punch:` on its key word).
+  Put `lock:` on the line just before the punchline (Baba "taps" his padlock: clank + glint).
+- Tone: deadpan and dry. Baba is calm and slow; the joke is in what he says, not in shouting.
+  Address the viewer as बेटा / बच्चा. Pauses (…) before the punch help the voice.
+- Formats: **Baba Ka Pravachan** (`format: pravachan`, optional `hook:` text on top),
+  **Baba Se Sawaal** (`format: sawaal`, `question:` card with the follower's question; Baba's
+  first line answers it), **Baba Ki Kahaniyan** (`format: kahani`, a 30-45 s story with a
+  twist; `music: hum`).
+- Before anything is recorded, show Naresh the **full script** (every line, with roughly how
+  many seconds it takes) and wait for his OK. If he sends a GPT draft, take its good idea but
+  don't copy it; if he says "keep it as it is", keep his words and change only what a rule
+  above forces, telling him which words changed and why.
+- Then give him the ElevenLabs text: the lines joined with a blank line between them (one take),
+  plus any phonetic spellings the voice needs (keep correct spelling in `say:` for captions).
+
+## Making the video (once he sends the audio)
+1. Setup (once per session): `pip install -r requirements.txt --break-system-packages`,
+   `npm install`; needs ffmpeg and node. `python engine/sounds.py` rebuilds the sound kit
+   (also done automatically when a sound is missing).
+2. Copy `reels/_template/` to `reels/YYYY-MM-DD-short-slug/`, fill `reel.yaml`, put his MP3 in
+   `audio/` (one file → top-level `audio:`; the engine splits it at pauses. Per-line files →
+   `audio:` on each line, most accurate).
+3. Render: `python engine/render.py reels/<folder> > /tmp/render.log 2>&1` (redirect; never pipe
+   into head/tail). Read the log: line timings must match the script (fix a wrong split with
+   `start:`/`end:` on the line), it must say `lip sync: Rhubarb phonemes`, mouth pace 3-8
+   changes/s, and no WARNING. `--preview` renders half size for a quick look.
+4. QA: read `output/<folder>_check.jpg` (one frame per line + end card): captions readable and
+   not covering the mouth, right shot per line, hook/question card visible on line 1. Read
+   `output/<folder>_lips.jpg`: the mouth must visibly open and close while he speaks. Grab the
+   last second of the MP4 to confirm the end card.
+5. Deliver: send the MP4 with SendUserFile and a 2-3 line note (pronunciation or timing to fix),
+   plus the post caption (hook line + 3-5 hashtags) and a reminder to turn on the AI label.
+6. Save: commit the reel folder (reel.yaml + audio; `output/` is not committed) and push to `main`.
+
+## The look (locked in `brand/theme.yaml`, art in `character/`)
+- `character/master.png` is the locked Baba image; `character/baba.yaml` holds the measured
+  mouth, padlock, lantern and floor positions. The seven lip-sync mouth shapes are made from
+  the master itself by `engine/mouths.py` (jaw drop + dark mouth in the beard). If the master
+  is ever replaced, re-measure every coordinate and check `python engine/preview.py`.
+- Shots: `wide` (whole Baba + lantern), `medium` (default), `close` (face + padlock, used for
+  punchlines). Hard cuts on new lines, slow push-in, breathing, drifting smoke, flickering
+  lantern, dust, grain, vignette.
+- Captions: Anek Devanagari, cream with dark outline, the spoken word in jute gold, 1-4 words at
+  a time, kept above Instagram's bottom UI. Small "बोरी बाबा" name at the top of every frame.
+- End card: "बोरी बाबा" / "फ़ॉलो करो, ज्ञान फ़्री है" / "बाबा कुछ नहीं बेचते".
+- Reels carry content only; the engine rejects styling keys in reel.yaml. Change theme.yaml only
+  when Naresh asks for a new look: bump `version`, run `python engine/preview.py` and show him
+  `output/preview_theme.png`.
+- Sound: own synthesised kit (`engine/sounds.py`, no licences): music `drone` (default), `hum`
+  (stories), `none`; effects `boom` (punch), `clank` (padlock, end card), `whoosh`, `ting`.
+  Mixed with ducking, mastered to about -14 LUFS.
+
+## Known limits
+- Lip sync is phoneme-based on a still image (no head turns or hand gestures); the beard and
+  hood shadow make it read naturally at phone size. Rhubarb runs without dialog text because
+  its word list is English.
+- Caption word timing is estimated from pauses; per-line audio files make it tighter.
+- `reels/2026-12-21-demo-salary` uses a robotic espeak-ng test voice only to show the look.

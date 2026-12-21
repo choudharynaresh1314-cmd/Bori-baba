@@ -1,0 +1,9 @@
+{
+  "name": "bori-baba",
+  "private": true,
+  "type": "module",
+  "description": "Node helper for Bori Baba (Rhubarb phoneme lip sync)",
+  "dependencies": {
+    "rhubarb-lip-sync-wasm": "0.1.8"
+  }
+}

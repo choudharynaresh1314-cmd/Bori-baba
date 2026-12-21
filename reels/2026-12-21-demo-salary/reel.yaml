@@ -1,0 +1,23 @@
+# DEMO: rendered with a robotic test voice (espeak-ng) only to show the look and the lip sync.
+# For the real reel, record these lines in ElevenLabs and replace the files in audio/.
+title: "रिश्तेदार और सैलरी"
+format: sawaal
+question: "बाबा, रिश्तेदार हर बार सैलरी क्यों पूछते हैं?"
+asked_by: "— एक परेशान follower"
+music: drone
+lines:
+  - say: "बेटा, तुम्हारी सैलरी का हिसाब तुम्हारे बॉस से ज़्यादा कौन रखता है?"
+    audio: audio/01.mp3
+  - say: "रिश्तेदार।"
+    audio: audio/02.mp3
+    punch: true
+  - say: "बॉस तो साल में एक बार increment देता है, लेकिन रिश्तेदार हर शादी में तुम्हारा appraisal कर देते हैं।"
+    audio: audio/03.mp3
+  - say: "तो अगली बार कोई पूछे कि कितना कमाते हो, तो बस इतना बोलना…"
+    audio: audio/04.mp3
+    lock: "बोलना"
+  - say: "जितना आपने पिछली बार उधार लिया था, और लौटाना भूल गए।"
+    audio: audio/05.mp3
+    punch: "भूल"
+caption: "रिश्तेदारों का appraisal season कभी खत्म नहीं होता 😏 #boribaba"
+hashtags: "#boribaba #rishtedaar #salary #desicomedy #hindi"

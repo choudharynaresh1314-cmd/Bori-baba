@@ -1,0 +1,62 @@
+# Bori Baba — the locked look. Every reel uses this; reels carry content only.
+# Change only when Naresh asks for a new look: bump `version`, run
+# `python engine/preview.py` and show him output/preview_theme.png.
+version: 1
+
+video: {width: 1080, height: 1920, fps: 30}
+
+colors:
+  gold: [233, 180, 76]        # jute gold: highlighted word, name, accents
+  cream: [243, 230, 200]      # normal caption text
+  ink: [26, 15, 8]            # text outline / card text
+  card: [243, 230, 200]       # question card background
+
+font: brand/fonts/AnekDevanagari.ttf   # Anek Devanagari (SIL OFL), Hindi + English
+
+# The master image sits on a tall 9:16 "canvas" (1200 x 2133) with a dark blurred extension
+# above and below. Shots are zooms into that canvas: scale = canvas px -> video px.
+canvas: {width: 1200, height: 2133, image_y: 400}
+shots:
+  wide:   {scale: 0.90, center: [600, 1066]}   # whole Baba + lantern
+  medium: {scale: 1.35, center: [575, 1000]}   # hood to knees (default for most lines)
+  close:  {scale: 2.00, center: [565, 890]}    # face + padlock (punchlines)
+drift: 0.04                   # slow push-in over each line (4%)
+cycle: [medium, wide, medium, close]   # default shot per line when a line sets none (punch -> close)
+
+ambient:
+  breathing: {amount: 0.005, period: 3.6}     # vertical scale, anchored at the floor
+  smoke: {alpha: 0.22, speed: 38}             # haze drifting up (video px per second)
+  lantern: {strength: 0.42, radius: 330}      # warm flickering glow around the lantern
+  dust: {count: 55, alpha: 0.55}              # floating specks in the light
+  grain: 0.10
+  vignette: 0.55
+
+captions:
+  size: 82
+  weight: 800
+  stroke: 9
+  center_y: 1385             # Instagram keeps the bottom ~25% for its own text
+  max_width: 900
+  max_words: 4
+hook:   {size: 74, weight: 800, top: 300, max_chars: 24}     # up to 2 lines, first line of the reel
+name:   {text: "बोरी बाबा", size: 44, weight: 700, y: 210, alpha: 0.85}   # small name on every frame
+question: {size: 50, weight: 600, top: 290, max_width: 860}   # Baba Se Sawaal card
+
+end_card:
+  seconds: 2.4
+  dim: 0.72
+  title: "बोरी बाबा"
+  title_size: 150
+  line: "फ़ॉलो करो, ज्ञान फ़्री है"
+  line_size: 64
+  sub: "बाबा कुछ नहीं बेचते"
+  sub_size: 44
+
+audio:
+  lead_in: 0.35              # silence before Baba speaks
+  gap: 0.28                  # pause between per-line audio files
+  tail: 0.45                 # after the last word, before the end card
+  music_db: -21
+  duck_db: -7                # extra music cut while Baba speaks
+  sfx_db: {clank: -6, boom: -4, whoosh: -12, ting: -10}
+  loudness: -14              # LUFS (Instagram/YouTube)
