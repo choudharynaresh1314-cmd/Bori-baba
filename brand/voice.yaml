@@ -20,7 +20,10 @@ speech:
     before the punchline. No pauses between single words (too slow), no stretched vowels.
     Reference: the 3-clause gym line below runs about 12 s.
 
-effect:                                  # applied to the picked take; free (0 credits)
+effect:                                  # applied to BOTH takes before Naresh hears them (free, 0 credits):
+                                         # the echo is part of Baba's sound, a dry take doesn't sound like him.
+                                         # Pin each take (creative_add_flow_asset_node), wire an audio-effects
+                                         # node to each, run with generations_count 1 (else 4 identical copies).
   model_id: eleven_audio_effects         # flow node type: audio-effects, wired from the take
   environment_id: hall                   # "big hall echo": booming, film-villain space
   distance: 0.2
@@ -35,5 +38,6 @@ reference:
   picked_take: z94CbesXT1K69bxsjCjE      # take 2, 12 s dry
   effect_node: WLLK3D50rF0ee8QnvqFS
   locked_audio: DYX1uaWNR2XscokRFAOh     # take 5 on the effects card, 14.7 s with the hall tail
+  file: brand/voice_reference.mp3        # that exact audio, sent by Naresh: compare every new take to it
 
 # Avatar video: feed the effected (hall) take to heygen-avatar6-turbo as the reel's audio.

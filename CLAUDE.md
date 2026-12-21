@@ -37,9 +37,11 @@ script, and once he has approved it and sent the audio, make the video.
   **Baba's voice is locked** (Naresh, 21 Dec 2026) in `brand/voice.yaml`: the designed voice
   "Bori Baba - draft 3 (rough)" (`Rl5T5Vuf12MojNsdXO3c`) on `eleven_v3`, default settings, **no
   audio tags** (shouting/angry/deep-voice/sarcastic/chuckle tags changed the voice or made it
-  unserious; eleven_v4 and stability 0 make it drift), "…" only at natural breath points, 2 takes
-  for Naresh to pick, then the free `eleven_audio_effects` "hall" echo (distance 0.2) on the
-  picked take. That effected take is the audio for the avatar video. Drama beyond the voice comes
+  unserious; eleven_v4 and stability 0 make it drift), "…" only at natural breath points, 2 takes,
+  and the free `eleven_audio_effects` "hall" echo (distance 0.2) on **both takes before Naresh
+  hears them**: the echo is part of Baba's sound (a dry take confused him, 21 Dec 2026).
+  `brand/voice_reference.mp3` is the locked sound. The effected take he picks is the audio for the
+  avatar video. Drama beyond the voice comes
   from sounds under it (boom, padlock clank, rumble), not from re-recording with tags.
   The still-image engine (`engine/render.py`) remains for captions, sound and the end card, or as
   a free fallback.
@@ -65,7 +67,7 @@ script, and once he has approved it and sent the audio, make the video.
   above forces, telling him which words changed and why.
 - Then record it in the locked voice (`brand/voice.yaml`): the lines as plain text with "…" at
   natural breath points, plus any phonetic spellings the voice needs (keep correct spelling in
-  `say:` for captions). Show the 2 takes, apply the hall echo to the one Naresh picks.
+  `say:` for captions). Put the hall echo on both takes, then show him those for his pick.
 
 ## Making the video (once he sends the audio)
 1. Setup (once per session): `pip install -r requirements.txt --break-system-packages`,
