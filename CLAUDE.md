@@ -100,6 +100,11 @@ script, and once he has approved it and sent the audio, make the video.
   lip-sync mouth shapes are made from the master itself by `engine/mouths.py` (jaw drop + dark
   mouth in the beard). If the master is ever replaced, re-measure every coordinate and check
   `python engine/preview.py`.
+- **Footwear: padlock sandals** (Naresh, 21 Dec 2026): old dark-brown leather sandals with a
+  rusty keyhole plate on the instep strap. `character/prompt.md` is the locked character prompt
+  and the checklist for every new angle or scene image; check each one against the master.
+  The current master.png is still barefoot: replace it with the sandals version once Naresh
+  sends one (then re-measure baba.yaml).
 - **Hood over the mouth** (Naresh, 21 Dec 2026): the hood's frayed edge is pulled down over the
   upper lip (`cover:` in baba.yaml, `mouths.apply_cover`), so only part of the lower lip and the
   beard show; the jaw moving under the cloth sells the lip sync. Keep it on.
