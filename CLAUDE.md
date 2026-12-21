@@ -115,6 +115,13 @@ script, and once he has approved it and sent the audio, make the video.
    Pixabay tracks, see brand/music/LICENSES.md) **low under the voice and up in the gaps**
    (theme `avatar` levels are relative to Baba's voice), mastered to about -14 LUFS.
 4. QA the check sheet (captions off the mouth, sky flash only in the sky), then deliver as below.
+- **Nothing painted may look frozen** (Naresh, 21 Dec 2026: a still lightning bolt "does not look
+  realistic at all"). The avatar model animates only Baba. So: mostly choose scenes where nothing
+  should move (dark room, cave, still foggy night, calm clouds), and never ask the image model for
+  a visible bolt. For a storm, set `living_sky: true` (engine/sky.py): a painted bolt is hidden
+  between flashes and shown only during them, the clouds light up on each flash and drift
+  slowly, Baba's outline (hood opening included) is never touched. A real moving background
+  (AI video plate + Baba cut out) only for special reels, with Naresh's OK on the credits.
 
 ## The look (locked in `brand/theme.yaml`, art in `character/`)
 - `character/master.png` is the locked Baba image; `character/baba.yaml` holds the measured

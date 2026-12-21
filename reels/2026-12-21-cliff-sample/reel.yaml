@@ -4,6 +4,7 @@ clip: clip.mp4               # ElevenLabs node 4lL7LSu7QiglGAsrd3F6, generation 
 words: words.json            # voice generation YCay386oC8F08hZpnjvL (+ Hall echo iHL48Pw3IbuIKbqu0gwE)
 intro: 2.0
 storm: true
+living_sky: true
 music: grand_project-darkness-approaching-cinematic-danger-407228.mp3
 music_start: 10
 end_card: false

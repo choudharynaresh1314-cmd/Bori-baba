@@ -20,6 +20,8 @@ reel.yaml (kind: avatar), content only:
   words: words.json           # [{text, start, end}] from the voice generation (seconds)
   intro: 2.0                  # seconds of storm before he speaks (0 = none)
   storm: true                 # lightning + thunder (intro and after the last word)
+  living_sky: true            # the scene image has a painted storm: hide the frozen bolt between
+                              # flashes, light the clouds on each flash, drift the clouds
   music: <file in brand/music/library>
   music_start: 10             # seconds into the track
   end_card: false
@@ -42,9 +44,10 @@ from scipy.signal import butter, sosfilt
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
 from render import Fonts, text_line_image, blend, end_card_images, PUNCT   # noqa: E402
+from sky import LivingSky   # noqa: E402
 
 SR = 44100
-KEYS = {'kind', 'title', 'clip', 'words', 'intro', 'storm', 'music', 'music_start', 'end_card',
+KEYS = {'kind', 'title', 'clip', 'words', 'intro', 'storm', 'living_sky', 'music', 'music_start', 'end_card',
         'caption', 'hashtags', 'notes', 'flashes'}
 
 
@@ -342,18 +345,25 @@ def compose(folder, preview=False):
     check_times = sorted({0.1, 0.3, intro + 0.05} | {intro + (words[ch[0]]['start'] + words[ch[-1]]['end']) / 2 for ch in chunks} | {total - 0.3})
     checks = {}
     first = frames[0]
+    living = LivingSky(first) if reel.get('living_sky') else None
+    if living is not None:
+        print(f'  living sky: painted bolt {"found, hidden between flashes" if living.has_bolt else "none"}; '
+              f'horizon y {living.ridge.min()}-{living.ridge.max()}')
     for fi in range(nF):
         t = fi / fps
+        v = flash_env(t, flashes) if storm else 0.0
         if t < intro:                                       # storm intro: first frame, settling zoom
             p = t / intro
             z = 1 + av['intro_zoom'] * (1 - p) ** 2
+            src = living.frame(first, t, v) if living is not None else first
             M = cv2.getRotationMatrix2D((W / 2, H * 0.55), 0, z)
-            fr = cv2.warpAffine(first, M, (W, H), borderMode=cv2.BORDER_REFLECT)
+            fr = cv2.warpAffine(src, M, (W, H), borderMode=cv2.BORDER_REFLECT)
         else:
             k = min(int((t - intro) * fps), len(frames) - 1)
             fr = frames[k].copy()
-        if storm:
-            v = flash_env(t, flashes)
+            if living is not None:
+                fr = living.frame(fr, t, v)
+        if storm and living is None:
             if v > 0.01:
                 dark = 1 - cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
                 fr = apply_flash(fr, sky_v * dark, v)
