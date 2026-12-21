@@ -1,0 +1,12 @@
+kind: avatar
+title: "Cliff sample: lion and sheep (10 s)"
+clip: clip.mp4               # ElevenLabs node 4lL7LSu7QiglGAsrd3F6, generation IVuzp0MUjNUxe1YR7czH
+words: words.json            # voice generation YCay386oC8F08hZpnjvL (+ Hall echo iHL48Pw3IbuIKbqu0gwE)
+intro: 2.0
+storm: true
+music: grand_project-darkness-approaching-cinematic-danger-407228.mp3
+music_start: 10
+end_card: false
+caption: "शेर को भेड़ों की राय से फ़र्क नहीं पड़ता।"
+hashtags: ["#boribaba", "#baba", "#hindi", "#reels", "#motivation"]
+notes: "Scene image: ElevenLabs node jJ1H16YF2S8lUkTzChds (Nano Banana 3, 9:16 2K), from avatar_master.png"

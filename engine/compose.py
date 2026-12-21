@@ -1,0 +1,405 @@
+"""Finish a Bori Baba reel from an ElevenLabs avatar clip (HeyGen Avatar 6 Turbo).
+
+    python engine/compose.py reels/<folder>             # -> output/<folder>.mp4 (+ _check.jpg)
+    python engine/compose.py reels/<folder> --preview   # half size, faster
+
+The clip already has Baba talking with his voice (Hall echo). This adds, in the locked look:
+  - vertical 1080x1920 framing (a 9:16 clip is scaled; anything wider sits on a blurred
+    extension of itself, never cropped at the sides: the stick and lantern sit at the edges)
+  - an optional storm intro: the first frame held with a slow settle, lightning flashes in the
+    sky and synthesised thunder (no licence needed), plus a second roll after the last word
+  - word-by-word captions timed from the ElevenLabs word timings (words.json), the spoken word
+    in jute gold, the small "बोरी बाबा" name at the top
+  - background music from brand/music/library, low under Baba's voice, up where nobody speaks
+  - optional end card; master to -14 LUFS
+
+reel.yaml (kind: avatar), content only:
+  kind: avatar
+  title: "..."
+  clip: clip.mp4              # the MP4 Naresh downloads from the ElevenLabs card
+  words: words.json           # [{text, start, end}] from the voice generation (seconds)
+  intro: 2.0                  # seconds of storm before he speaks (0 = none)
+  storm: true                 # lightning + thunder (intro and after the last word)
+  music: <file in brand/music/library>
+  music_start: 10             # seconds into the track
+  end_card: false
+  caption: "..."              # post caption (for the delivery note)
+  hashtags: [...]
+"""
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import cv2
+import librosa
+import numpy as np
+import soundfile as sf
+import yaml
+from scipy.signal import butter, sosfilt
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'engine'))
+from render import Fonts, text_line_image, blend, end_card_images, PUNCT   # noqa: E402
+
+SR = 44100
+KEYS = {'kind', 'title', 'clip', 'words', 'intro', 'storm', 'music', 'music_start', 'end_card',
+        'caption', 'hashtags', 'notes', 'flashes'}
+
+
+def load(folder):
+    reel = yaml.safe_load((folder / 'reel.yaml').read_text(encoding='utf-8'))
+    bad = set(reel) - KEYS
+    if bad:
+        raise SystemExit(f'reel.yaml: unknown keys {sorted(bad)} (styling lives in brand/theme.yaml)')
+    if reel.get('kind') != 'avatar':
+        raise SystemExit('reel.yaml: kind must be avatar (use engine/render.py for still-image reels)')
+    return reel
+
+
+# ---------------------------------------------------------------- audio helpers
+def ff_audio(path, offset=0.0, duration=None, af=None):
+    """Decode any audio/video file to mono float32 at SR with ffmpeg (optional filter)."""
+    cmd = ['ffmpeg', '-v', 'error']
+    if offset:
+        cmd += ['-ss', f'{offset}']
+    cmd += ['-i', str(path)]
+    if duration:
+        cmd += ['-t', f'{duration}']
+    if af:
+        cmd += ['-af', af]
+    cmd += ['-vn', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-']
+    raw = subprocess.run(cmd, capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).copy()
+
+
+def movavg(x, k):
+    """Centred moving average (cumulative sum, fast for long kernels)."""
+    k = max(1, int(k))
+    c = np.cumsum(np.concatenate([np.zeros(k // 2 + 1, x.dtype), x, np.zeros(k, x.dtype)]))
+    return ((c[k:k + len(x)] - c[:len(x)]) / k).astype(np.float32)
+
+
+def lufs_gain(y, target):
+    """Gain (linear) to bring y to roughly `target` LUFS, via a K-weighting-free RMS proxy."""
+    r = np.sqrt(np.mean(y ** 2)) + 1e-9
+    return 10 ** ((target - (20 * np.log10(r) - 0.7)) / 20)
+
+
+def thunder(seed, seconds=4.5, crack=True):
+    """A distant thunder roll: a short crack, then a low rumble that swells and dies away."""
+    rng = np.random.default_rng(seed)
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    brown = np.cumsum(rng.standard_normal(n)); brown -= movavg(brown, 4001)
+    low = sosfilt(butter(4, 160, 'low', fs=SR, output='sos'), brown)
+    mid = sosfilt(butter(2, [90, 420], 'band', fs=SR, output='sos'), rng.standard_normal(n))
+    env = (1 - np.exp(-t / 0.35)) * np.exp(-t / 1.6)
+    wob = 0.6 + 0.4 * np.abs(movavg(rng.standard_normal(n), 2205)) * 12
+    y = (low / (np.abs(low).max() + 1e-9) * 0.9 + mid / (np.abs(mid).max() + 1e-9) * 0.35) * env * np.clip(wob, 0, 1.6)
+    if crack:
+        k = int(0.09 * SR)
+        c = sosfilt(butter(2, 900, 'high', fs=SR, output='sos'), rng.standard_normal(k)) * np.exp(-np.arange(k) / (0.018 * SR))
+        y[:k] += c / (np.abs(c).max() + 1e-9) * 0.55
+        for _ in range(7):                                    # crackle tail
+            i = int(rng.uniform(0.05, 0.45) * SR); m = int(0.02 * SR)
+            y[i:i + m] += sosfilt(butter(2, 600, 'high', fs=SR, output='sos'), rng.standard_normal(m)) * rng.uniform(0.05, 0.18) * np.hanning(m)
+    y = np.tanh(2.2 * y / (np.abs(y).max() + 1e-9)) / np.tanh(2.2)
+    return y.astype(np.float32)
+
+
+def speech_env(words, n, offset):
+    """1 while Baba speaks (gaps under 0.45 s bridged), 0 elsewhere; 0.3 s smooth ramps."""
+    e = np.zeros(n, np.float32)
+    spans = []
+    for w in words:
+        a, b = w['start'] + offset, w['end'] + offset
+        if spans and a - spans[-1][1] < 0.45:
+            spans[-1][1] = b
+        else:
+            spans.append([a, b])
+    for a, b in spans:
+        e[int(a * SR):int((b + 0.15) * SR)] = 1
+    k = int(0.3 * SR)
+    return movavg(e, k), spans
+
+
+# ---------------------------------------------------------------- picture helpers
+def fit_vertical(img, W, H):
+    """Scale to width W; taller -> centre crop; shorter -> blurred self-extension."""
+    h, w = img.shape[:2]
+    s = W / w
+    im = cv2.resize(img, (W, int(round(h * s))), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
+    ih = im.shape[0]
+    if ih >= H:
+        y0 = (ih - H) // 2
+        return im[y0:y0 + H]
+    bg = cv2.resize(img, (int(w * H / h), H))
+    x0 = (bg.shape[1] - W) // 2
+    bg = bg[:, x0:x0 + W] if bg.shape[1] >= W else cv2.resize(bg, (W, H))
+    small = cv2.resize(bg, (W // 4, H // 4))
+    bg = cv2.resize(cv2.GaussianBlur(small, (0, 0), 9), (W, H))
+    bg = (bg * 0.45).astype(np.uint8)
+    y0 = (H - ih) // 2
+    bg[y0:y0 + ih] = im
+    return bg
+
+
+def flash_env(t, flashes):
+    """Lightning brightness 0..1 at time t: a hit, a dip, a second flicker, a fade."""
+    v = 0.0
+    for t0, k in flashes:
+        d = t - t0
+        if d < 0 or d > 0.8:
+            continue
+        if d < 0.06:
+            f = 1.0
+        elif d < 0.11:
+            f = 0.25
+        elif d < 0.18:
+            f = 0.8
+        else:
+            f = 0.8 * np.exp(-(d - 0.18) / 0.12)
+        v = max(v, f * k)
+    return v
+
+
+def apply_flash(frame, mask, v):
+    if v <= 0.01:
+        return frame
+    tint = np.array([235, 222, 205], np.float32)          # cold white (BGR)
+    a = (mask * v)[..., None]
+    f = frame.astype(np.float32)
+    f = 255 - (255 - f) * (1 - a * tint / 255)            # screen blend in the sky
+    f *= 1 + 0.18 * v                                      # whole scene lifts a little
+    return np.clip(f, 0, 255).astype(np.uint8)
+
+
+# ---------------------------------------------------------------- captions
+def caption_chunks(fonts, th, texts):
+    c = th['captions']
+    f = fonts.get(c['size'], c['weight'])
+    from PIL import Image, ImageDraw
+    tmp = ImageDraw.Draw(Image.new('L', (8, 8)))
+    chunks, cur = [], []
+    for i, w in enumerate(texts):
+        trial = ' '.join([texts[j] for j in cur] + [w])
+        if cur and (len(cur) >= c['max_words'] or tmp.textlength(trial, font=f) > c['max_width']):
+            chunks.append(cur); cur = []
+        cur.append(i)
+        if w.endswith(PUNCT) or w.endswith(".'"):
+            chunks.append(cur); cur = []
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
+def clean(w):
+    return w.strip("'\"‘’“”")
+
+
+# ---------------------------------------------------------------- main
+def compose(folder, preview=False):
+    folder = Path(folder).resolve()
+    reel = load(folder)
+    th = yaml.safe_load((ROOT / 'brand/theme.yaml').read_text(encoding='utf-8'))
+    av = th['avatar']
+    W, H = th['video']['width'], th['video']['height']
+    sc = 0.5 if preview else 1.0
+    Wo, Ho = int(W * sc) // 2 * 2, int(H * sc) // 2 * 2
+    fonts = Fonts(ROOT / th['font'])
+
+    clip = folder / reel['clip']
+    cap = cv2.VideoCapture(str(clip))
+    fps = cap.get(cv2.CAP_PROP_FPS) or 25
+    frames = []
+    while True:
+        ok, fr = cap.read()
+        if not ok:
+            break
+        frames.append(fit_vertical(fr, W, H))
+    cap.release()
+    if not frames:
+        raise SystemExit(f'could not read {clip}')
+    clip_dur = len(frames) / fps
+    intro = float(reel.get('intro', 0) or 0)
+    storm = bool(reel.get('storm', False))
+    end_s = th['end_card']['seconds'] if reel.get('end_card') else 0.0
+    total = intro + clip_dur + end_s
+    nF = int(round(total * fps))
+    print(f'clip {clip.name}: {len(frames)} frames @ {fps:g} fps = {clip_dur:.2f} s; intro {intro:.1f} s; total {total:.2f} s')
+
+    # ---- voice from the clip, and where speech really starts (align words.json to it)
+    voice_raw = ff_audio(clip)
+    # even out Baba's voice on its own (not the whole mix), so the master limiter barely works
+    voice = ff_audio(clip, af='acompressor=threshold=-26dB:ratio=3:attack=6:release=110:makeup=3')
+    words = json.loads((folder / reel['words']).read_text(encoding='utf-8'))
+    rms = librosa.feature.rms(y=voice_raw, frame_length=1024, hop_length=256)[0]
+    on = np.argmax(rms > rms.max() * 0.12) * 256 / SR
+    shift = on - words[0]['start']
+    if abs(shift) > 0.08:
+        print(f'  word timings shifted by {shift:+.2f} s to match the clip audio')
+        for w in words:
+            w['start'] += shift; w['end'] += shift
+    speech_end = words[-1]['end'] + intro
+
+    # ---- audio mix
+    n = int(total * SR) + SR // 10
+    mixb = np.zeros(n, np.float32)
+    i0 = int(intro * SR)
+    mixb[i0:i0 + len(voice)] += voice[:n - i0]
+    env, spans = speech_env(words, n, intro)
+    sp = np.concatenate([mixb[int(a * SR):int(b * SR)] for a, b in spans]) if spans else mixb
+    v_db = 20 * np.log10(np.sqrt(np.mean(sp ** 2)) + 1e-9)          # Baba's speaking level
+    rel = lambda y, db: 10 ** ((v_db + db - 20 * np.log10(np.sqrt(np.mean(y ** 2)) + 1e-9)) / 20)
+    flashes = [tuple(x) for x in reel.get('flashes', [])]
+    if storm:
+        if not flashes:
+            flashes = [(0.25, 1.0)] if intro > 0.5 else []
+            flashes.append((min(speech_end + 0.35, total - 1.2), 0.7))
+        for k, (t0, strength) in enumerate(flashes):
+            th_y = thunder(seed=7 + k)
+            th_y = th_y * rel(th_y[:int(1.5 * SR)], av['thunder_db']) * strength
+            d = int((t0 + 0.12) * SR)                       # sound follows the flash a little
+            seg = th_y[:max(0, n - d)]
+            duck = 1 - 0.55 * env[d:d + len(seg)]           # never fights the voice
+            mixb[d:d + len(seg)] += seg * duck
+    mname = reel.get('music')
+    if mname and mname != 'none':
+        mp = ROOT / 'brand/music/library' / mname
+        m = ff_audio(mp, offset=float(reel.get('music_start', 0)), duration=total + 1)
+        if len(m) < n:
+            m = np.tile(m, int(np.ceil(n / max(len(m), 1))) + 1)
+        m = m[:n]
+        g_gap, g_under = rel(m, av['music_gap_db']), rel(m, av['music_under_db'])
+        gain = g_gap + (g_under - g_gap) * env
+        t = np.arange(n) / SR
+        fade = np.minimum(1, t / 0.8) * np.minimum(1, (total - t) / 1.2).clip(0, 1)
+        mixb += m * gain * fade
+    tmp_wav = ROOT / 'output' / f'{folder.name}_mix.wav'
+    tmp_wav.parent.mkdir(exist_ok=True)
+    pk = np.abs(mixb).max()
+    if pk > 0.98:
+        mixb *= 0.98 / pk
+    sf.write(tmp_wav, mixb, SR)
+
+    # ---- captions (word-by-word, current word gold)
+    texts = [clean(w['text']) for w in words]
+    chunks = caption_chunks(fonts, th, texts)
+    c = th['captions']; col = th['colors']
+    cap_cache = {}
+
+    def caption_at(t):
+        tt = t - intro
+        for ci, idx in enumerate(chunks):
+            a = words[idx[0]]['start'] - 0.05
+            b = words[chunks[ci + 1][0]]['start'] - 0.05 if ci + 1 < len(chunks) else words[-1]['end'] + 0.6
+            if a <= tt < b:
+                hi = 0
+                for j, wi in enumerate(idx):
+                    if tt >= words[wi]['start'] - 0.03:
+                        hi = j
+                return ci, hi
+        return None, None
+
+    name = th['name']
+    name_img = text_line_image(fonts, name['text'].split(), name['size'], name['weight'], 5, col,
+                               gold_words=[True] * len(name['text'].split()))
+    cap_y = av.get('captions_center_y', c['center_y'])
+
+    # sky mask for lightning: strongest at the top, gone by ~55% height, only in dark pixels
+    yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]
+    sky_v = np.clip(1 - yy / 0.55, 0, 1) ** 1.3
+    ec = end_card_images(fonts, th) if end_s else None
+
+    out = ROOT / 'output' / f'{folder.name}.mp4'
+    target = th['audio']['loudness']
+
+    def integrated(path, af=None):
+        cmd = ['ffmpeg', '-hide_banner', '-nostats', '-i', str(path)]
+        cmd += ['-af', (af + ',' if af else '') + 'ebur128', '-f', 'null', '-']
+        err = subprocess.run(cmd, capture_output=True, text=True).stderr
+        return float([ln for ln in err.splitlines() if ln.strip().startswith('I:')][-1].split()[1])
+
+    # Levels are already balanced against Baba's voice above, so no compressor here (it would
+    # squash the voice and push the thunder/music up): gain to the target, then a peak limiter.
+    lim = 'alimiter=limit=0.7:attack=3:release=80:level=false'            # peaks ~-3 dBFS (AAC headroom)
+    g = target - integrated(tmp_wav)
+    for _ in range(3):                                                     # the limiter eats a little: correct for it
+        got = integrated(tmp_wav, f'volume={g:.2f}dB,{lim}')
+        if abs(got - target) < 0.4:
+            break
+        g += target - got
+    af = f'volume={g:.2f}dB,{lim}'
+    print(f'  master: gain {g:+.2f} dB -> {got:.1f} LUFS (target {target})')
+    cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{Wo}x{Ho}',
+           '-r', f'{fps:g}', '-i', '-', '-i', str(tmp_wav),
+           '-af', af,
+           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p',
+           '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', str(out)]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    check_times = sorted({0.1, 0.3, intro + 0.05} | {intro + (words[ch[0]]['start'] + words[ch[-1]]['end']) / 2 for ch in chunks} | {total - 0.3})
+    checks = {}
+    first = frames[0]
+    for fi in range(nF):
+        t = fi / fps
+        if t < intro:                                       # storm intro: first frame, settling zoom
+            p = t / intro
+            z = 1 + av['intro_zoom'] * (1 - p) ** 2
+            M = cv2.getRotationMatrix2D((W / 2, H * 0.55), 0, z)
+            fr = cv2.warpAffine(first, M, (W, H), borderMode=cv2.BORDER_REFLECT)
+        else:
+            k = min(int((t - intro) * fps), len(frames) - 1)
+            fr = frames[k].copy()
+        if storm:
+            v = flash_env(t, flashes)
+            if v > 0.01:
+                dark = 1 - cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
+                fr = apply_flash(fr, sky_v * dark, v)
+        if end_s and t >= intro + clip_dur:                 # end card over the last frame
+            p = min(1, (t - intro - clip_dur) / 0.4)
+            fr = (fr.astype(np.float32) * (1 - th['end_card']['dim'] * p)).astype(np.uint8)
+            tl, ln, sb = ec
+            blend(fr, tl[..., [2, 1, 0, 3]], (W - tl.shape[1]) // 2, 700, p)
+            blend(fr, ln[..., [2, 1, 0, 3]], (W - ln.shape[1]) // 2, 940, p)
+            blend(fr, sb[..., [2, 1, 0, 3]], (W - sb.shape[1]) // 2, 1060, p)
+        else:
+            ci, hi = caption_at(t)
+            if ci is not None:
+                key = (ci, hi)
+                if key not in cap_cache:
+                    ws = [texts[i] for i in chunks[ci]]
+                    cap_cache[key] = text_line_image(fonts, ws, c['size'], c['weight'], c['stroke'], col, hi=hi)[..., [2, 1, 0, 3]]
+                im = cap_cache[key]
+                blend(fr, im, (W - im.shape[1]) // 2, int(cap_y - im.shape[0] / 2))
+        blend(fr, name_img[..., [2, 1, 0, 3]], (W - name_img.shape[1]) // 2, name['y'], name['alpha'])
+        for ct in check_times:
+            if abs(t - ct) < 0.5 / fps and ct not in checks:
+                checks[ct] = cv2.resize(fr, (W // 3, H // 3))
+        if sc != 1.0:
+            fr = cv2.resize(fr, (Wo, Ho), interpolation=cv2.INTER_AREA)
+        proc.stdin.write(fr.tobytes())
+    proc.stdin.close()
+    proc.wait()
+    if proc.returncode:
+        raise SystemExit('ffmpeg failed')
+    if checks:
+        row = [checks[k] for k in sorted(checks)]
+        cols = 4
+        while len(row) % cols:
+            row.append(np.zeros_like(row[0]))
+        grid = np.vstack([np.hstack(row[i:i + cols]) for i in range(0, len(row), cols)])
+        cv2.imwrite(str(ROOT / 'output' / f'{folder.name}_check.jpg'), grid, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    tmp_wav.unlink(missing_ok=True)
+    print(f'speech {spans[0][0]:.2f}-{spans[-1][1]:.2f} s, {len(chunks)} caption chunks, flashes {flashes}')
+    print(f'  -> {out.relative_to(ROOT)}  (+ _check.jpg)')
+    return out
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('reel')
+    ap.add_argument('--preview', action='store_true')
+    a = ap.parse_args()
+    compose(a.reel, a.preview)

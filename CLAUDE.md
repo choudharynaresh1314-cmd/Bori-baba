@@ -101,6 +101,21 @@ script, and once he has approved it and sent the audio, make the video.
    plus the post caption (hook line + 3-5 hashtags) and a reminder to turn on the AI label.
 6. Save: commit the reel folder (reel.yaml + audio; `output/` is not committed) and push to `main`.
 
+## Finishing an avatar clip (engine/compose.py, the main path since 21 Dec 2026)
+1. Scene: the master as reference in an image model (Nano Banana 3, 9:16, 2K: real charge about
+   230 credits, half the estimate), then check it against `character/prompt.md`. A 9:16 image
+   gives a 9:16 clip. Talking video: `heygen-avatar6-turbo` from that image + the echoed voice.
+2. Naresh downloads the clip and sends it. Reel folder `reels/YYYY-MM-DD-slug/` with
+   `kind: avatar` reel.yaml (see the docstring in engine/compose.py), `clip.mp4`, and
+   `words.json` = the ElevenLabs word timings of the voice generation (from
+   `creative_get_flow_run_status` media[].words; the engine re-aligns them to the clip audio).
+3. `python engine/compose.py reels/<folder> > /tmp/compose.log 2>&1` -> output/<folder>.mp4 +
+   _check.jpg: vertical framing, optional storm intro (held first frame, lightning, synthesised
+   thunder), word-by-word captions, the name, music from `brand/music/library` (Naresh's
+   Pixabay tracks, see brand/music/LICENSES.md) **low under the voice and up in the gaps**
+   (theme `avatar` levels are relative to Baba's voice), mastered to about -14 LUFS.
+4. QA the check sheet (captions off the mouth, sky flash only in the sky), then deliver as below.
+
 ## The look (locked in `brand/theme.yaml`, art in `character/`)
 - `character/master.png` is the locked Baba image; `character/baba.yaml` holds the measured
   mouth, padlock, lantern, floor, figure outline, neck, head and hand positions. The seven

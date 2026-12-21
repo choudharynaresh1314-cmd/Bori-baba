@@ -1,7 +1,7 @@
 # Bori Baba — the locked look. Every reel uses this; reels carry content only.
 # Change only when Naresh asks for a new look: bump `version`, run
 # `python engine/preview.py` and show him output/preview_theme.png.
-version: 1
+version: 2   # v2 (21 Dec 2026): `avatar` block for ElevenLabs avatar clips; the look is unchanged
 
 video: {width: 1080, height: 1920, fps: 30}
 
@@ -69,3 +69,11 @@ audio:
   duck_db: -7                # extra music cut while Baba speaks
   sfx_db: {clank: -6, boom: -4, whoosh: -12, ting: -10}
   loudness: -14              # LUFS (Instagram/YouTube)
+
+avatar:                      # post-production of ElevenLabs avatar clips (engine/compose.py)
+  captions_center_y: 1385    # same caption line as the still reels
+  intro_zoom: 0.06           # storm intro starts 6% closer on the first frame and settles
+  # levels in dB relative to Baba's speaking voice (the mix is then mastered to audio.loudness)
+  thunder_db: -8             # thunder roll (ducked to ~45% while Baba speaks)
+  music_gap_db: -11          # music where nobody speaks (Naresh: up in the gaps)
+  music_under_db: -21        # music under Baba's voice (Naresh: low under dialogue)
