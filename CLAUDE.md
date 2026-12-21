@@ -107,7 +107,9 @@ script, and once he has approved it and sent the audio, make the video.
   and the checklist for every new angle or scene image; check each one against the references.
 - **Official references locked** (Naresh, 21 Dec 2026): `character/avatar_master.png` (seated,
   knees up, walking stick in right hand, fist-sized squarish padlock, padlock sandals) is the image
-  for every avatar video; `character/refs/sheet_official.png` (the one character sheet) and
+  for every avatar video (toned down to the sheet's natural colours, Naresh 21 Dec 2026; the
+  bright original is `refs/avatar_master_bright.png`; uploaded to ElevenLabs as node
+  `ZsQdZwi9Ma5wvWBZCIu6` on flow `L9Cy0ZgUbSM6h5l13MiF`, reuse it there); `character/refs/sheet_official.png` (the one character sheet) and
   `character/refs/sandals_closeup.png` go with it as references for scene images. Never mix in
   other sheets: they disagree on padlock and sandals. `character/master.png` (old, barefoot) is
   only for the still-image engine until baba.yaml is re-measured on the new master.
