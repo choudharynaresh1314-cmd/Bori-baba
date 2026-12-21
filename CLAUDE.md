@@ -21,11 +21,18 @@ script, and once he has approved it and sent the audio, make the video.
   wellness, astrology or money advice with "baba says it works" authority (ASCI treats an
   AI-made authority figure endorsing claims as not allowed, even with a label).
 - **AI labels.** Every post gets Instagram's AI label; paid posts also need the ASCI ad label.
-- **Voice: ElevenLabs text-to-speech only.** Never video generation, voice design or voice
-  cloning (limited credits). One take per reel. This workspace cannot download from
-  ElevenLabs: Naresh downloads the MP3 and sends it. Baba's voice is not locked yet: audition
-  2-3 deep, calm male Hindi voices from the ElevenLabs voice library on the same lines, let
-  Naresh pick, then record the choice in `brand/voice.yaml` and keep it.
+- **ElevenLabs: voice, and now video too** (Naresh, 21 Dec 2026: "use ElevenLabs credits for Baba
+  videos"). Voice = text-to-speech, one take per reel; no voice design or cloning. Video = the
+  talking-photo model **HeyGen Avatar 6 Turbo** (`heygen-avatar6-turbo`, ElevenLabs connector):
+  master image (mouth visible) + the reel's voice -> a talking, moving Baba. Always run
+  `estimate_only` first and get Naresh's OK on the credits before generating; never re-run to
+  retry (each run is charged). Measured 21 Dec 2026 on the Creator plan (122,296 credits/month):
+  about 8,450 credits for a 30 s reel (video ~8,250 + voice ~200), about 12,700 for 45 s, so
+  ~14 reels of 30 s or ~9 of 45 s a month. OmniHuman 1.5 (720p) costs ~3x more (~25,900 for 30 s).
+  Baba's voice is not locked yet: audition 2-3 deep, calm male Hindi voices from the ElevenLabs
+  library on the same lines, let Naresh pick, then record it in `brand/voice.yaml` and keep it.
+  The still-image engine (`engine/render.py`) remains for captions, sound and the end card, or as
+  a free fallback.
 - Short-form only (20-45 s). No long videos.
 
 ## Writing the script (when Naresh sends a prompt)
