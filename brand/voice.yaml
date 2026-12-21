@@ -1,0 +1,39 @@
+# Bori Baba's voice: LOCKED by Naresh on 21 Dec 2026 ("lock the 5th take").
+# Every reel uses exactly this recipe. Change it only when Naresh asks.
+
+voice:
+  name: "Bori Baba - draft 3 (rough)"
+  voice_id: Rl5T5Vuf12MojNsdXO3c        # saved in Naresh's ElevenLabs voice library
+  origin: >-
+    Designed with ElevenLabs voice design (eleven_ttv_v3), round 4, preview 2:
+    a rough, hoarse old Indian man, as if his throat is worn by smoke and dust.
+    Original voice, not modelled on any real actor. Never imitate or name a real person's voice.
+
+speech:
+  model_id: eleven_v3                    # the model it was designed on; eleven_v4 changes the voice
+  voice_settings: default                # do NOT pass stability/similarity; defaults match the design preview
+  audio_tags: none                       # no [shouting], [angry], [deep voice], [sarcastic], [chuckles], ...:
+                                         # every tag tried changed the voice or made it sound unserious
+  takes: 2                               # takes vary a little; Naresh picks one (~70 credits per 12 s take)
+  pacing: >-
+    Plain text, "…" only at natural breath points: after बेटा, at the end of each clause and
+    before the punchline. No pauses between single words (too slow), no stretched vowels.
+    Reference: the 3-clause gym line below runs about 12 s.
+
+effect:                                  # applied to the picked take; free (0 credits)
+  model_id: eleven_audio_effects         # flow node type: audio-effects, wired from the take
+  environment_id: hall                   # "big hall echo": booming, film-villain space
+  distance: 0.2
+  send_level: 1.0
+  pan: 0.0
+  note: adds about 1.8 s of echo tail after the last word
+
+# The approved reference (ElevenLabs flow "Bori Baba - reel cost test", L9Cy0ZgUbSM6h5l13MiF)
+reference:
+  text: "बेटा… नए साल पर gym की पूरे साल की membership मत लेना… क्योंकि gym वाले भी जानते हैं… कि फ़रवरी में… तुम्हारी जगह… सिर्फ़ तुम्हारी EMI आएगी।"
+  tts_node: 7rmH2nnKDWCsznvTskbs
+  picked_take: z94CbesXT1K69bxsjCjE      # take 2, 12 s dry
+  effect_node: WLLK3D50rF0ee8QnvqFS
+  locked_audio: DYX1uaWNR2XscokRFAOh     # take 5 on the effects card, 14.7 s with the hall tail
+
+# Avatar video: feed the effected (hall) take to heygen-avatar6-turbo as the reel's audio.

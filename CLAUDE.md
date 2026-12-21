@@ -22,7 +22,8 @@ script, and once he has approved it and sent the audio, make the video.
   AI-made authority figure endorsing claims as not allowed, even with a label).
 - **AI labels.** Every post gets Instagram's AI label; paid posts also need the ASCI ad label.
 - **ElevenLabs: voice, and now video too** (Naresh, 21 Dec 2026: "use ElevenLabs credits for Baba
-  videos"). Voice = text-to-speech, one take per reel; no voice design or cloning. Video = the
+  videos"). Voice = text-to-speech in Baba's locked voice (below); no new voice design or cloning
+  unless Naresh asks. Video = the
   talking-photo model **HeyGen Avatar 6 Turbo** (`heygen-avatar6-turbo`, ElevenLabs connector):
   master image (mouth visible) + the reel's voice -> a talking, moving Baba. Always run
   `estimate_only` first and get Naresh's OK on the credits before generating; never re-run to
@@ -33,8 +34,13 @@ script, and once he has approved it and sent the audio, make the video.
   the price. Sound effects (`eleven_text_to_sound_v3`) ~28 credits each; a 30 s music track
   (`eleven_music_v2_5`) ~825. The ElevenLabs outputs can't be downloaded from this workspace:
   Naresh downloads the clip/sounds from the card and sends them here.
-  Baba's voice is not locked yet: audition 2-3 deep, calm male Hindi voices from the ElevenLabs
-  library on the same lines, let Naresh pick, then record it in `brand/voice.yaml` and keep it.
+  **Baba's voice is locked** (Naresh, 21 Dec 2026) in `brand/voice.yaml`: the designed voice
+  "Bori Baba - draft 3 (rough)" (`Rl5T5Vuf12MojNsdXO3c`) on `eleven_v3`, default settings, **no
+  audio tags** (shouting/angry/deep-voice/sarcastic/chuckle tags changed the voice or made it
+  unserious; eleven_v4 and stability 0 make it drift), "…" only at natural breath points, 2 takes
+  for Naresh to pick, then the free `eleven_audio_effects` "hall" echo (distance 0.2) on the
+  picked take. That effected take is the audio for the avatar video. Drama beyond the voice comes
+  from sounds under it (boom, padlock clank, rumble), not from re-recording with tags.
   The still-image engine (`engine/render.py`) remains for captions, sound and the end card, or as
   a free fallback.
 - Short-form only (20-45 s). No long videos.
@@ -57,8 +63,9 @@ script, and once he has approved it and sent the audio, make the video.
   many seconds it takes) and wait for his OK. If he sends a GPT draft, take its good idea but
   don't copy it; if he says "keep it as it is", keep his words and change only what a rule
   above forces, telling him which words changed and why.
-- Then give him the ElevenLabs text: the lines joined with a blank line between them (one take),
-  plus any phonetic spellings the voice needs (keep correct spelling in `say:` for captions).
+- Then record it in the locked voice (`brand/voice.yaml`): the lines as plain text with "…" at
+  natural breath points, plus any phonetic spellings the voice needs (keep correct spelling in
+  `say:` for captions). Show the 2 takes, apply the hall echo to the one Naresh picks.
 
 ## Making the video (once he sends the audio)
 1. Setup (once per session): `pip install -r requirements.txt --break-system-packages`,
