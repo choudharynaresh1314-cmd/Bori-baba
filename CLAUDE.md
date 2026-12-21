@@ -27,8 +27,12 @@ script, and once he has approved it and sent the audio, make the video.
   master image (mouth visible) + the reel's voice -> a talking, moving Baba. Always run
   `estimate_only` first and get Naresh's OK on the credits before generating; never re-run to
   retry (each run is charged). Measured 21 Dec 2026 on the Creator plan (122,296 credits/month):
-  about 8,450 credits for a 30 s reel (video ~8,250 + voice ~200), about 12,700 for 45 s, so
-  ~14 reels of 30 s or ~9 of 45 s a month. OmniHuman 1.5 (720p) costs ~3x more (~25,900 for 30 s).
+  the estimate quoted 3,030 credits for an 11 s test but the real charge was 1,515 (~138 credits
+  per second of video), so a 30 s reel costs about 4,350 credits (video ~4,150 + voice ~200) and
+  a 45 s reel about 6,500: ~28 reels of 30 s or ~18 of 45 s a month. OmniHuman 1.5 (720p) is ~3x
+  the price. Sound effects (`eleven_text_to_sound_v3`) ~28 credits each; a 30 s music track
+  (`eleven_music_v2_5`) ~825. The ElevenLabs outputs can't be downloaded from this workspace:
+  Naresh downloads the clip/sounds from the card and sends them here.
   Baba's voice is not locked yet: audition 2-3 deep, calm male Hindi voices from the ElevenLabs
   library on the same lines, let Naresh pick, then record it in `brand/voice.yaml` and keep it.
   The still-image engine (`engine/render.py`) remains for captions, sound and the end card, or as
