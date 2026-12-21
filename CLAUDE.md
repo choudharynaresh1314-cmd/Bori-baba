@@ -31,7 +31,12 @@ script, and once he has approved it and sent the audio, make the video.
   the estimate quoted 3,030 credits for an 11 s test but the real charge was 1,515 (~138 credits
   per second of video), so a 30 s reel costs about 4,350 credits (video ~4,150 + voice ~200) and
   a 45 s reel about 6,500: ~28 reels of 30 s or ~18 of 45 s a month. OmniHuman 1.5 (720p) is ~3x
-  the price. Sound effects (`eleven_text_to_sound_v3`) ~28 credits each; a 30 s music track
+  the price. Second test (21 Dec 2026, new master with the stick, 8.4 s): estimate 2,727, real
+  charge 1,363 (~160 credits/s), so budget 140-165 credits per second of video. That test
+  passed: the stick stays straight, lips move with the words and close in the echo tail,
+  padlock/sandals/hood hold. The avatar clip comes back 1088x1190 at 25 fps (near-square), so
+  every reel needs vertical 1080x1920 framing in post (never crop the sides: the stick and
+  lantern sit at the edges). Sound effects (`eleven_text_to_sound_v3`) ~28 credits each; a 30 s music track
   (`eleven_music_v2_5`) ~825. The ElevenLabs outputs can't be downloaded from this workspace:
   Naresh downloads the clip/sounds from the card and sends them here.
   **Baba's voice is locked** (Naresh, 21 Dec 2026) in `brand/voice.yaml`: the designed voice
