@@ -102,9 +102,13 @@ script, and once he has approved it and sent the audio, make the video.
   `python engine/preview.py`.
 - **Footwear: padlock sandals** (Naresh, 21 Dec 2026): old dark-brown leather sandals with a
   rusty keyhole plate on the instep strap. `character/prompt.md` is the locked character prompt
-  and the checklist for every new angle or scene image; check each one against the master.
-  The current master.png is still barefoot: replace it with the sandals version once Naresh
-  sends one (then re-measure baba.yaml).
+  and the checklist for every new angle or scene image; check each one against the references.
+- **Official references locked** (Naresh, 21 Dec 2026): `character/avatar_master.png` (seated,
+  knees up, walking stick in right hand, fist-sized squarish padlock, padlock sandals) is the image
+  for every avatar video; `character/refs/sheet_official.png` (the one character sheet) and
+  `character/refs/sandals_closeup.png` go with it as references for scene images. Never mix in
+  other sheets: they disagree on padlock and sandals. `character/master.png` (old, barefoot) is
+  only for the still-image engine until baba.yaml is re-measured on the new master.
 - **Hood over the mouth** (Naresh, 21 Dec 2026): the hood's frayed edge is pulled down over the
   upper lip (`cover:` in baba.yaml, `mouths.apply_cover`), so only part of the lower lip and the
   beard show; the jaw moving under the cloth sells the lip sync. Keep it on.
