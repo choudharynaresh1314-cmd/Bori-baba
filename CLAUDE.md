@@ -20,7 +20,11 @@ script, and once he has approved it and sent the audio, make the video.
   "dhongi". Any brand collaboration later is a disclosed, self-aware joke, and never health,
   wellness, astrology or money advice with "baba says it works" authority (ASCI treats an
   AI-made authority figure endorsing claims as not allowed, even with a label).
-- **AI labels.** Every post gets Instagram's AI label; paid posts also need the ASCI ad label.
+- **AI labels.** The account carries Instagram's **"AI-generated profile"** label (since Sep 2026
+  Instagram cuts the reach of unlabeled accounts that feature an AI-generated person; labeled ones
+  aren't penalised), and every reel gets the post-level AI label (Baba's voice and picture are
+  realistic AI: unlabeled realistic AI content loses recommendations, Dec 2026). Paid posts also
+  need the ASCI ad label.
 - **ElevenLabs: voice, and now video too** (Naresh, 21 Dec 2026: "use ElevenLabs credits for Baba
   videos"). Voice = text-to-speech in Baba's locked voice (below); no new voice design or cloning
   unless Naresh asks. Video = the
