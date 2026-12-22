@@ -1,7 +1,7 @@
 # Bori Baba — the locked look. Every reel uses this; reels carry content only.
 # Change only when Naresh asks for a new look: bump `version`, run
 # `python engine/preview.py` and show him output/preview_theme.png.
-version: 6   # v6 (22 Dec 2026): his logo as corner mark + signature end card; v5: closing strike, -16 LUFS; v4: lantern, strikes; v3: no name, trim
+version: 7   # v7 (22 Dec 2026): hook text on frame 1; v6: his logo as corner mark + signature end card; v5: closing strike, -16 LUFS; v4: lantern, strikes; v3: no name, trim
 
 video: {width: 1080, height: 1920, fps: 30}
 
@@ -90,6 +90,17 @@ avatar:                      # post-production of ElevenLabs avatar clips (engin
   end_strike_after: 0.2      # `end_strike: true`: the closing strike lands this long after his last word
   end_strike_db: -6          # its loudest moment against his voice (nobody speaks then)
   end_strike_tail: 2.5       # the reel ends this long after his last word, the roll fading out
+  hook:                      # reel `hook:` text (Naresh, 22 Dec 2026): from frame 1 until his first sentence ends
+    y: 292                   # one line just under the Reels header (top 270 px), above Baba's hood:
+                             # two big lines at y 470 covered his hood and face in the cave reel
+    size: 64                 # shrinks (to 44) until it fits max_width; never wraps
+    max_width: 940
+    weight: 800
+    stroke: 6
+    gold_line: 0
+    gap: 12
+    hold: 0.3                # stays this long after his first sentence, then fades
+    fade: 0.35
   watermark:                 # Naresh, 22 Dec 2026: text only, right at the top-right corner
     show: true
     file: brand/logo/watermark.png   # his gold BORI BABA lettering (brand/logo/make_assets.py)

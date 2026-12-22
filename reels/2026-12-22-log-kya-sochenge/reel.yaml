@@ -1,0 +1,17 @@
+kind: avatar
+title: "लोग क्या सोचेंगे (reel 2)"
+clip: clip.mp4               # ElevenLabs node KEZwmXLnNfy7LKY3gLHy, generation c7a9CVxtXcWeDZfm2k9w
+words: words.json            # voice take 2 "thought pauses": tts OsnJT8VOwvziWhboqPwA + hall 4I30MJ8vxmhDlCB2Vju7
+intro: 0
+trim: true
+hook: "\"लोग क्या सोचेंगे\" का सबसे बड़ा मज़ाक?"
+hold_after: 1.6              # Naresh: a slight smile when he finishes; keep it on screen before the card
+storm: false
+living_sky: false
+lantern: true
+music: savannamusic-nightmare-231391.mp3   # steady low drone, no beats: fits a quiet cave
+music_start: 18
+end_card: true
+caption: "जानते हो \"लोग क्या सोचेंगे\" का सबसे बड़ा मज़ाक क्या है?"
+hashtags: ["#boribaba", "#hindi", "#reels", "#logkyasochenge", "#life"]
+notes: "Place: a quiet natural cave at night (scene node bVuCiT1BxBvSiFWZYyHj). Pose: relaxed, leaning back against the cave wall, one knee up, stick against his right shoulder. What moves: only Baba (avatar) and the lantern flame (engine/lantern.py); the cave is still, nothing else should move. Smile asked at the end."

@@ -51,7 +51,11 @@ script, and once he has approved it and sent the audio, make the video.
   and the free `eleven_audio_effects` "hall" echo (distance 0.2) on **both takes before Naresh
   hears them**: the echo is part of Baba's sound (a dry take confused him, 21 Dec 2026).
   `brand/voice_reference.mp3` is the locked sound. The effected take he picks is the audio for the
-  avatar video. Drama beyond the voice comes
+  avatar video. **Never audition other voices again** (Naresh, 22 Dec 2026: "I need this voice only…
+  I have already said to lock this voice"; he tried 5 library voices and kept this one). To make the
+  delivery feel human rather than read, change only how the text is written: commas where people
+  run on, "…" only where someone would stop to think; reel #2's take 2 ("thought pauses") is the
+  style he picked. One round of takes, no extra samples. Drama beyond the voice comes
   from sounds under it (boom, padlock clank, rumble), not from re-recording with tags.
   The still-image engine (`engine/render.py`) remains for captions, sound and the end card, or as
   a free fallback.
@@ -181,6 +185,14 @@ Start from `reels/_template_avatar/reel.yaml`.
    Give the word before the punctuation of the removed one ("इसलिए,"). A strike's roll stays under
    the bridged speech envelope after its crack, so it can't pop up in a new pause, and the music
    leaves with the closing strike.
+   **Reel 2 additions** (22 Dec 2026): `hook:` puts the opening question as one big gold line from
+   the very first frame (also the cover) until his first sentence ends, just under the Reels header
+   and above his hood (never over his face; two lines at y 470 covered it). `hold_after: 1.6` keeps
+   a moment after his last word (his small smile) before the end card. Word timings: ElevenLabs
+   starts some words inside the pause before them (~0.2 s early); check the dry take (download it)
+   for real pauses and move any word that starts inside one to the pause's end. The avatar clip
+   can pass GitHub's 100 MB limit, so `reels/*/clip.mp4` isn't committed: reel.yaml names the
+   generation to re-download.
    Motion prompt that worked (lion reel): head slightly down at first, slowly rises while he speaks,
    one small slow left-hand gesture midway, then back to the calm pose; static camera.
 4. QA the check sheet (captions off the mouth, sky flash only in the sky), then deliver as below.

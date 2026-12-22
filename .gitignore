@@ -5,3 +5,6 @@ brand/sfx/*.wav
 __pycache__/
 .env
 *.log
+
+# avatar clips can pass GitHub's 100 MB limit; the reel.yaml names the ElevenLabs generation to re-download
+reels/*/clip.mp4

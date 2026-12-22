@@ -1,4 +1,5 @@
-# Bori Baba's voice: LOCKED by Naresh on 21 Dec 2026 ("lock the 5th take").
+# Bori Baba's voice: LOCKED by Naresh on 21 Dec 2026 ("lock the 5th take"); confirmed 22 Dec 2026
+# after a 5-voice library audition: "I need this voice only". Never audition other voices.
 # Every reel uses exactly this recipe. Change it only when Naresh asks.
 
 voice:
@@ -19,6 +20,9 @@ speech:
     Plain text, "…" only at natural breath points: after बेटा, at the end of each clause and
     before the punchline. No pauses between single words (too slow), no stretched vowels.
     Reference: the 3-clause gym line below runs about 12 s.
+    Human feel (Naresh, 22 Dec 2026: "it should not feel like reading"): pauses only where a person
+    stops to think (after "जानते हो…", after a key word, before the twist), commas elsewhere.
+    Picked style: reel 2026-12-22-log-kya-sochenge, take 2 (tts OsnJT8VOwvziWhboqPwA, hall 4I30MJ8vxmhDlCB2Vju7).
 
 effect:                                  # applied to BOTH takes before Naresh hears them (free, 0 credits):
                                          # the echo is part of Baba's sound, a dry take doesn't sound like him.

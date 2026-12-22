@@ -31,6 +31,10 @@ reel.yaml (kind: avatar), content only:
   trim: true                  # cut the clip to the dialogue: starts on the first word, ends just
                               # after the last one (Naresh: no pauses before or after)
   flashes: [[5.9, 1.0], [12.4, 0.8]]   # optional: [time s, strength] of each lightning strike
+  hook: "line 1\nline 2"      # optional: big hook text from the very first frame (also the cover),
+                              # gone after his first sentence (theme avatar.hook)
+  hold_after: 1.6             # optional: seconds kept after his last word before the end card
+                              # (e.g. his small smile at the end); default theme trim_tail 0.35
   end_strike: true            # one more strike just after the last word; the reel runs on until
                               # its roll fades (theme avatar.end_strike_tail), then ends
   caption: "..."              # post caption (for the delivery note)
@@ -57,7 +61,7 @@ from lantern import LanternFlame   # noqa: E402
 
 SR = 44100
 KEYS = {'kind', 'title', 'clip', 'words', 'intro', 'storm', 'living_sky', 'music', 'music_start', 'end_card',
-        'caption', 'hashtags', 'notes', 'flashes', 'trim', 'end_strike', 'cuts', 'lantern'}
+        'caption', 'hashtags', 'notes', 'flashes', 'trim', 'end_strike', 'cuts', 'lantern', 'hold_after', 'hook'}
 
 
 def load(folder):
@@ -268,6 +272,8 @@ def compose(folder, preview=False):
         head, tail = av.get('trim_head', 0.04), av.get('trim_tail', 0.35)
         if reel.get('end_strike'):                   # with an end card the card takes over sooner
             tail = ecfg.get('after_last_word', 1.0) if end_s else av.get('end_strike_tail', 2.5)
+        elif reel.get('hold_after'):                 # keep a moment after his last word (e.g. a smile)
+            tail = float(reel['hold_after'])
         s0 = max(0.0, words[0]['start'] - head)
         e0 = min(clip_dur, words[-1]['end'] + tail)
         f0, f1 = int(round(s0 * fps)), int(round(e0 * fps))
@@ -444,6 +450,21 @@ def compose(folder, preview=False):
             lines.append((img, L['y'], float(L.get('at', 0.4))))
         ec = (card, lines)
     ease = lambda x: 1 - (1 - min(1.0, max(0.0, x))) ** 3
+    hook = None                                           # Naresh, 22 Dec 2026: the opening question as
+    if reel.get('hook'):                                  # big text from frame 1, for sound-off scrollers
+        hz = av.get('hook') or {}
+        lines = [ln.split() for ln in str(reel['hook']).split('\n') if ln.strip()]
+        size = hz.get('size', 64)
+        while True:                                       # shrink to fit the safe width, never wrap
+            imgs = [text_line_image(fonts, ws, size, hz.get('weight', 800), hz.get('stroke', 6), col,
+                                    gold_words=[k == hz.get('gold_line', 0)] * len(ws))[..., [2, 1, 0, 3]]
+                    for k, ws in enumerate(lines)]
+            if max(im.shape[1] for im in imgs) <= hz.get('max_width', 940) or size <= 44:
+                break
+            size -= 2
+        first_end = next((w['end'] for w in words if w['text'].rstrip().endswith(('?', '।', '!'))), 3.0)
+        hook = (imgs, intro + first_end + hz.get('hold', 0.3), hz.get('fade', 0.35), hz.get('y', 470),
+                hz.get('gap', 14))
 
     out = ROOT / 'output' / f'{folder.name}.mp4'
     target = av.get('loudness', th['audio']['loudness'])
@@ -518,6 +539,12 @@ def compose(folder, preview=False):
         else:
             if wm is not None:
                 blend(fr, wm[0], wm[1], wm[2], wm[3])
+            if hook is not None and t < hook[1]:
+                himgs, hend, hfade, hy, hgap = hook
+                a = min(1.0, (hend - t) / hfade)
+                for im in himgs:
+                    blend(fr, im, (W - im.shape[1]) // 2, hy, a)
+                    hy += im.shape[0] + hgap
             ci, hi = caption_at(t)
             if ci is not None:
                 key = (ci, hi)
