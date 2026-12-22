@@ -145,11 +145,13 @@ script, and once he has approved it and sent the audio, make the video.
    **Branding** (Naresh, 22 Dec 2026: "bori baba branding must be visible in video"): his Instagram
    DP is the logo (`brand/logo/dp_original.png`; `python brand/logo/make_assets.py` cuts
    `dp_round.png`, `wordmark.png` and the corner mark `watermark.png` from it, nothing redrawn).
-   Every avatar reel carries the corner mark (round logo + gold BORI BABA) top-right inside the
-   Reels safe zone (120 px from the right, below the top 270 px), and `end_card: true` adds the
-   signature end card (theme `avatar.end_card`): the frame dims, his round logo with a thin gold
-   ring lands with a padlock clank, then "फ़ॉलो करो, ज्ञान फ़्री है" / "बाबा कुछ नहीं बेचते";
-   2.6 s, starting 1 s after his last word when there's a closing strike. YAML: never name a
+   Every avatar reel carries the corner mark: his gold BORI BABA lettering alone, no photo,
+   ~26 px tall, right at the top-right corner (48 px from the right, 60 px from the top; Naresh,
+   22 Dec 2026: "exact near corner", "text is enough"). `end_card: true` adds the signature end
+   card (theme `avatar.end_card`): the frame dims, his round logo with a thin gold ring lands with
+   a padlock clank, then his tagline "For those who seek / unfiltered wisdom." (second line gold)
+   and his handle @bori.baba (Naresh's own words, 22 Dec 2026; don't swap in other lines);
+   2.8 s, starting 1 s after his last word when there's a closing strike. YAML: never name a
    switch `on:` (YAML reads it as true); use `show:`.
    Motion prompt that worked (lion reel): head slightly down at first, slowly rises while he speaks,
    one small slow left-hand gesture midway, then back to the calm pose; static camera.

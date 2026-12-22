@@ -412,11 +412,13 @@ def compose(folder, preview=False):
             a = ringc[..., 3:4] / 255.0
             card = (ringc * a + card * (1 - a)).astype(np.uint8)
             card[..., 3] = np.maximum(card[..., 3], ringc[..., 3])
-        ln = ecfg.get('line', '').split()
-        sb = ecfg.get('sub', '').split()
-        ec = (card,
-              text_line_image(fonts, ln, ecfg['line_size'], 700, 6, col)[..., [2, 1, 0, 3]] if ln else None,
-              text_line_image(fonts, sb, ecfg['sub_size'], 600, 5, col, gold_words=[True] * len(sb))[..., [2, 1, 0, 3]] if sb else None)
+        lines = []                                       # the words under the logo (theme end_card.lines)
+        for L in ecfg.get('lines', []):
+            ws = str(L['text']).split()
+            img = text_line_image(fonts, ws, L['size'], L.get('weight', 600), L.get('stroke', 4), col,
+                                  gold_words=[bool(L.get('gold'))] * len(ws))[..., [2, 1, 0, 3]]
+            lines.append((img, L['y'], float(L.get('at', 0.4))))
+        ec = (card, lines)
     ease = lambda x: 1 - (1 - min(1.0, max(0.0, x))) ** 3
 
     out = ROOT / 'output' / f'{folder.name}.mp4'
@@ -481,14 +483,12 @@ def compose(folder, preview=False):
         if end_s and te >= 0:                               # signature end card over the last frame
             p = ease(te / 0.45)
             fr = (fr.astype(np.float32) * (1 - ecfg.get('dim', 0.82) * p)).astype(np.uint8)
-            card, lim, sim = ec
+            card, lines = ec
             zs = 0.9 + 0.1 * ease(te / 0.6)
             cimg = cv2.resize(card, None, fx=zs, fy=zs, interpolation=cv2.INTER_AREA)
             blend(fr, cimg, (W - cimg.shape[1]) // 2, int(ecfg['logo_cy'] - cimg.shape[0] / 2), min(1, te / 0.35))
-            if lim is not None:
-                blend(fr, lim, (W - lim.shape[1]) // 2, int(ecfg['line_y'] - lim.shape[0] / 2), ease((te - 0.35) / 0.35))
-            if sim is not None:
-                blend(fr, sim, (W - sim.shape[1]) // 2, int(ecfg['sub_y'] - sim.shape[0] / 2), ease((te - 0.6) / 0.35))
+            for img, ly, at in lines:
+                blend(fr, img, (W - img.shape[1]) // 2, int(ly - img.shape[0] / 2), ease((te - at) / 0.35))
             if wm is not None and p < 1:
                 blend(fr, wm[0], wm[1], wm[2], wm[3] * (1 - p))
         else:

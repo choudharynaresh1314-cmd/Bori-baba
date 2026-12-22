@@ -2,8 +2,7 @@
 
   dp_round.png   the round logo with a transparent outside (end card)
   wordmark.png   his gold "BORI BABA" lettering cut out of the logo, transparent (watermark)
-  watermark.png  the corner mark: small round logo + wordmark, with a soft shadow so it reads on
-                 any sky
+  watermark.png  the corner mark: the wordmark alone, with a soft shadow so it reads on any sky
 
 His artwork is used as it is: nothing is redrawn or retyped. Run: python brand/logo/make_assets.py
 """
@@ -45,28 +44,18 @@ def main():
     wm = np.dstack([np.broadcast_to(ink, crop.shape).astype(np.uint8), (alpha * 255).astype(np.uint8)])
     cv2.imwrite(str(HERE / 'wordmark.png'), wm)
 
-    # corner mark: round logo (badge) + wordmark, soft dark shadow behind both
-    badge_d, text_h, gap, pad = 76, 26, 14, 18
-    badge = cv2.resize(rgba, (badge_d, badge_d), interpolation=cv2.INTER_AREA)
-    tw = int(round(wm.shape[1] * text_h / wm.shape[0]))
-    text = cv2.resize(wm, (tw, text_h), interpolation=cv2.INTER_AREA)
-    w, h = pad + badge_d + gap + tw + pad, pad + badge_d + pad
+    # corner mark (Naresh, 22 Dec 2026: "text is enough there, no need to add photo"): his gold
+    # BORI BABA lettering alone, with a soft dark shadow so it reads on a bright sky too
+    pad = 18
+    h, w = wm.shape[0] + 2 * pad, wm.shape[1] + 2 * pad
     lock = np.zeros((h, w, 4), np.float32)
-
-    def put(src, x, y):
-        sa = src[..., 3:4].astype(np.float32) / 255
-        dst = lock[y:y + src.shape[0], x:x + src.shape[1]]
-        dst[..., :3] = src[..., :3] * sa + dst[..., :3] * (1 - sa)
-        dst[..., 3:4] = 255 * (sa + dst[..., 3:4] / 255 * (1 - sa))
-
     shadow = np.zeros((h, w), np.float32)
-    shadow[pad:pad + badge_d, pad:pad + badge_d] = badge[..., 3] / 255
-    shadow[pad + (badge_d - text_h) // 2:pad + (badge_d + text_h) // 2, pad + badge_d + gap:pad + badge_d + gap + tw] = \
-        np.maximum(text[..., 3] / 255, 0)
-    shadow = cv2.GaussianBlur(cv2.dilate(shadow, np.ones((7, 7), np.uint8)), (0, 0), 6) * 0.55
-    lock[..., 3] = shadow * 255
-    put(badge, pad, pad)
-    put(text, pad + badge_d + gap, pad + (badge_d - text_h) // 2)
+    shadow[pad:pad + wm.shape[0], pad:pad + wm.shape[1]] = wm[..., 3] / 255
+    lock[..., 3] = cv2.GaussianBlur(cv2.dilate(shadow, np.ones((5, 5), np.uint8)), (0, 0), 7) * 0.6 * 255
+    sa = wm[..., 3:4].astype(np.float32) / 255
+    dst = lock[pad:pad + wm.shape[0], pad:pad + wm.shape[1]]
+    dst[..., :3] = wm[..., :3] * sa
+    dst[..., 3:4] = 255 * (sa + dst[..., 3:4] / 255 * (1 - sa))
     cv2.imwrite(str(HERE / 'watermark.png'), np.clip(lock, 0, 255).astype(np.uint8))
     print(f'dp_round {s}x{s}, wordmark {wm.shape[1]}x{wm.shape[0]}, watermark {w}x{h}')
 

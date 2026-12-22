@@ -90,27 +90,26 @@ avatar:                      # post-production of ElevenLabs avatar clips (engin
   end_strike_after: 0.2      # `end_strike: true`: the closing strike lands this long after his last word
   end_strike_db: -6          # its loudest moment against his voice (nobody speaks then)
   end_strike_tail: 2.5       # the reel ends this long after his last word, the roll fading out
-  watermark:                 # Naresh, 22 Dec 2026: Bori Baba branding visible in the video
+  watermark:                 # Naresh, 22 Dec 2026: text only, right at the top-right corner
     show: true
-    file: brand/logo/watermark.png   # his round logo + gold BORI BABA (brand/logo/make_assets.py)
-    scale: 0.85
-    right: 960               # Reels safe zone: 120 px clear of the right edge (like/share column)
-    top: 280                 # ... and below the top ~270 px (Reels header, camera icon)
-    alpha: 0.9
-  end_card:                  # signature end card: his round logo, then the follow line
-    seconds: 2.6
+    file: brand/logo/watermark.png   # his gold BORI BABA lettering (brand/logo/make_assets.py)
+    scale: 0.45              # letters ~26 px tall (a touch bigger than the first version's 22)
+    right: 1032              # 48 px from the right edge
+    top: 60                  # 60 px from the top
+    pad: 18                  # the shadow margin inside watermark.png
+    alpha: 0.92
+  end_card:                  # signature end card: his round logo, his tagline, his handle
+    seconds: 2.8
     after_last_word: 1.0     # with end_strike: the card comes 1 s after his last word
     dim: 0.82
     logo: brand/logo/dp_round.png
-    logo_d: 520
-    logo_cy: 740
+    logo_d: 480
+    logo_cy: 700
     ring: 3                  # thin gold ring in his wordmark's colour
-    line: "फ़ॉलो करो, ज्ञान फ़्री है"
-    line_size: 62
-    line_y: 1095
-    sub: "बाबा कुछ नहीं बेचते"
-    sub_size: 44
-    sub_y: 1175              # everything above y 1248 (Reels bottom 672 px stay clear)
+    lines:                   # Naresh, 22 Dec 2026: his tagline + handle (all above y 1248, Reels bottom UI)
+      - {text: "For those who seek", size: 54, weight: 500, y: 1020, at: 0.35}
+      - {text: "unfiltered wisdom.", size: 54, weight: 600, y: 1086, gold: true, at: 0.5}
+      - {text: "@bori.baba", size: 42, weight: 500, y: 1172, at: 0.8}
     sfx: clank               # padlock clank as the logo lands
     sfx_at: 0.3
     sfx_db: -10
