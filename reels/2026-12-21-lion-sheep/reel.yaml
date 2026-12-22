@@ -9,7 +9,7 @@ living_sky: true
 flashes: [[5.9, 1.0], [12.3, 0.8]]   # Naresh: two strikes only, in the pauses
 music: grand_project-darkness-approaching-cinematic-danger-407228.mp3
 music_start: 10
-end_card: false              # the signature end card comes next
+end_card: true               # signature end card (his logo)
 end_strike: true             # Naresh: one more strike when he finishes
 caption: "शेर को भेड़ों की राय से फ़र्क नहीं पड़ता।"
 hashtags: ["#boribaba", "#baba", "#hindi", "#reels", "#motivation"]

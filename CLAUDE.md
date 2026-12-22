@@ -142,6 +142,15 @@ script, and once he has approved it and sent the audio, make the video.
    `end_strike: true` (Naresh, 22 Dec 2026: "add one lightning strike at last when he finishes"):
    a strike 0.2 s after the last word, its roll ~8 dB under his voice, and the reel runs on 2.5 s
    after the last word while the roll fades out (the end card, once made, follows it).
+   **Branding** (Naresh, 22 Dec 2026: "bori baba branding must be visible in video"): his Instagram
+   DP is the logo (`brand/logo/dp_original.png`; `python brand/logo/make_assets.py` cuts
+   `dp_round.png`, `wordmark.png` and the corner mark `watermark.png` from it, nothing redrawn).
+   Every avatar reel carries the corner mark (round logo + gold BORI BABA) top-right inside the
+   Reels safe zone (120 px from the right, below the top 270 px), and `end_card: true` adds the
+   signature end card (theme `avatar.end_card`): the frame dims, his round logo with a thin gold
+   ring lands with a padlock clank, then "फ़ॉलो करो, ज्ञान फ़्री है" / "बाबा कुछ नहीं बेचते";
+   2.6 s, starting 1 s after his last word when there's a closing strike. YAML: never name a
+   switch `on:` (YAML reads it as true); use `show:`.
    Motion prompt that worked (lion reel): head slightly down at first, slowly rises while he speaks,
    one small slow left-hand gesture midway, then back to the calm pose; static camera.
 4. QA the check sheet (captions off the mouth, sky flash only in the sky), then deliver as below.
@@ -183,7 +192,8 @@ script, and once he has approved it and sent the audio, make the video.
   lantern, dust, grain, vignette.
 - Captions: Anek Devanagari, cream with dark outline, the spoken word in jute gold, 1-4 words at
   a time, kept above Instagram's bottom UI. Small "बोरी बाबा" name at the top of every frame.
-- End card: "बोरी बाबा" / "फ़ॉलो करो, ज्ञान फ़्री है" / "बाबा कुछ नहीं बेचते".
+- End card (still engine): "बोरी बाबा" / "फ़ॉलो करो, ज्ञान फ़्री है" / "बाबा कुछ नहीं बेचते". Avatar reels
+  use the signature end card with his logo instead (see "Finishing an avatar clip").
 - Reels carry content only; the engine rejects styling keys in reel.yaml. Change theme.yaml only
   when Naresh asks for a new look: bump `version`, run `python engine/preview.py` and show him
   `output/preview_theme.png`.

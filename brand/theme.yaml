@@ -1,7 +1,7 @@
 # Bori Baba — the locked look. Every reel uses this; reels carry content only.
 # Change only when Naresh asks for a new look: bump `version`, run
 # `python engine/preview.py` and show him output/preview_theme.png.
-version: 5   # v5 (22 Dec 2026): closing strike, -16 LUFS checked on his phone; v4: lantern, strikes; v3: no name, trim
+version: 6   # v6 (22 Dec 2026): his logo as corner mark + signature end card; v5: closing strike, -16 LUFS; v4: lantern, strikes; v3: no name, trim
 
 video: {width: 1080, height: 1920, fps: 30}
 
@@ -90,8 +90,32 @@ avatar:                      # post-production of ElevenLabs avatar clips (engin
   end_strike_after: 0.2      # `end_strike: true`: the closing strike lands this long after his last word
   end_strike_db: -6          # its loudest moment against his voice (nobody speaks then)
   end_strike_tail: 2.5       # the reel ends this long after his last word, the roll fading out
+  watermark:                 # Naresh, 22 Dec 2026: Bori Baba branding visible in the video
+    show: true
+    file: brand/logo/watermark.png   # his round logo + gold BORI BABA (brand/logo/make_assets.py)
+    scale: 0.85
+    right: 960               # Reels safe zone: 120 px clear of the right edge (like/share column)
+    top: 280                 # ... and below the top ~270 px (Reels header, camera icon)
+    alpha: 0.9
+  end_card:                  # signature end card: his round logo, then the follow line
+    seconds: 2.6
+    after_last_word: 1.0     # with end_strike: the card comes 1 s after his last word
+    dim: 0.82
+    logo: brand/logo/dp_round.png
+    logo_d: 520
+    logo_cy: 740
+    ring: 3                  # thin gold ring in his wordmark's colour
+    line: "फ़ॉलो करो, ज्ञान फ़्री है"
+    line_size: 62
+    line_y: 1095
+    sub: "बाबा कुछ नहीं बेचते"
+    sub_size: 44
+    sub_y: 1175              # everything above y 1248 (Reels bottom 672 px stay clear)
+    sfx: clank               # padlock clank as the logo lands
+    sfx_at: 0.3
+    sfx_db: -10
   lantern:                   # Naresh, 22 Dec 2026: the flame moves "softly, not too much"
-    on: true
+    show: true
     sway_px: 3.5             # flame tip sways at most this far (wick stays put)
     stretch: 0.06            # flame height grows/shrinks at most 6%
     flicker: 0.05            # flame brightness at most +-5%

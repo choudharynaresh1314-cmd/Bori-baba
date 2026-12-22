@@ -235,7 +235,8 @@ def compose(folder, preview=False):
     clip_dur = len(frames) / fps
     intro = float(reel.get('intro', 0) or 0)
     storm = bool(reel.get('storm', False))
-    end_s = th['end_card']['seconds'] if reel.get('end_card') else 0.0
+    ecfg = av.get('end_card') or {}                 # the signature end card (Naresh's logo), 22 Dec 2026
+    end_s = float(ecfg.get('seconds', 2.6)) if reel.get('end_card') else 0.0
     total = intro + clip_dur + end_s
     nF = int(round(total * fps))
     print(f'clip {clip.name}: {len(frames)} frames @ {fps:g} fps = {clip_dur:.2f} s; intro {intro:.1f} s; total {total:.2f} s')
@@ -256,8 +257,8 @@ def compose(folder, preview=False):
             w['start'] += shift; w['end'] += shift
     if reel.get('trim'):
         head, tail = av.get('trim_head', 0.04), av.get('trim_tail', 0.35)
-        if reel.get('end_strike'):
-            tail = av.get('end_strike_tail', 2.5)
+        if reel.get('end_strike'):                   # with an end card the card takes over sooner
+            tail = ecfg.get('after_last_word', 1.0) if end_s else av.get('end_strike_tail', 2.5)
         s0 = max(0.0, words[0]['start'] - head)
         e0 = min(clip_dur, words[-1]['end'] + tail)
         f0, f1 = int(round(s0 * fps)), int(round(e0 * fps))
@@ -343,7 +344,14 @@ def compose(folder, preview=False):
         t = np.arange(n) / SR
         fade = np.minimum(1, t / 0.8) * np.minimum(1, (total - t) / 1.2).clip(0, 1)
         mixb += m * gain * fade
-    if reel.get('trim') and not end_s:                     # the roll fades out with the last frame
+    if end_s:                                              # the padlock clank as the logo lands
+        ck = ROOT / 'brand/sfx' / f"{ecfg.get('sfx', 'clank')}.wav"
+        if ck.exists():
+            y = ff_audio(ck)
+            d = int((intro + clip_dur + ecfg.get('sfx_at', 0.3)) * SR)
+            y = y * rel(y, ecfg.get('sfx_db', -10))
+            mixb[d:d + len(y)] += y[:max(0, n - d)]
+    if reel.get('trim'):                                   # the roll fades out with the last frame
         kf = int(0.6 * SR); e1 = int(total * SR)
         mixb[max(0, e1 - kf):e1] *= np.linspace(1, 0, min(kf, e1), dtype=np.float32) ** 1.5
         mixb[e1:] = 0
@@ -381,7 +389,35 @@ def compose(folder, preview=False):
     # sky mask for lightning: strongest at the top, gone by ~55% height, only in dark pixels
     yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]
     sky_v = np.clip(1 - yy / 0.55, 0, 1) ** 1.3
-    ec = end_card_images(fonts, th) if end_s else None
+    wm = None                                             # corner mark (Naresh, 22 Dec 2026)
+    wcfg = av.get('watermark') or {}
+    if wcfg.get('show'):
+        wim = cv2.imread(str(ROOT / wcfg['file']), cv2.IMREAD_UNCHANGED)
+        ws_ = float(wcfg.get('scale', 1.0))
+        wim = cv2.resize(wim, None, fx=ws_, fy=ws_, interpolation=cv2.INTER_AREA)
+        wpad = int(round(wcfg.get('pad', 18) * ws_))
+        wm = (wim, wcfg['right'] - wim.shape[1] + wpad, wcfg['top'] - wpad, float(wcfg.get('alpha', 0.9)))
+    ec = None
+    if end_s:
+        logo = cv2.imread(str(ROOT / ecfg['logo']), cv2.IMREAD_UNCHANGED)
+        ld, ring, m = int(ecfg['logo_d']), int(ecfg.get('ring', 3)), 8
+        logo = cv2.resize(logo, (ld, ld), interpolation=cv2.INTER_AREA)
+        ink = cv2.imread(str(ROOT / 'brand/logo/wordmark.png'), cv2.IMREAD_UNCHANGED)
+        ink = [int(v) for v in ink[ink[..., 3] > 200][:, :3].mean(0)]
+        card = np.zeros((ld + 2 * m, ld + 2 * m, 4), np.uint8)
+        card[m:m + ld, m:m + ld] = logo
+        if ring:
+            ringc = np.zeros_like(card)
+            cv2.circle(ringc, (m + ld // 2, m + ld // 2), ld // 2 + ring // 2, ink + [255], ring, cv2.LINE_AA)
+            a = ringc[..., 3:4] / 255.0
+            card = (ringc * a + card * (1 - a)).astype(np.uint8)
+            card[..., 3] = np.maximum(card[..., 3], ringc[..., 3])
+        ln = ecfg.get('line', '').split()
+        sb = ecfg.get('sub', '').split()
+        ec = (card,
+              text_line_image(fonts, ln, ecfg['line_size'], 700, 6, col)[..., [2, 1, 0, 3]] if ln else None,
+              text_line_image(fonts, sb, ecfg['sub_size'], 600, 5, col, gold_words=[True] * len(sb))[..., [2, 1, 0, 3]] if sb else None)
+    ease = lambda x: 1 - (1 - min(1.0, max(0.0, x))) ** 3
 
     out = ROOT / 'output' / f'{folder.name}.mp4'
     target = av.get('loudness', th['audio']['loudness'])
@@ -418,7 +454,7 @@ def compose(folder, preview=False):
               f'horizon y {living.ridge.min()}-{living.ridge.max()}')
     lz = av.get('lantern') or {}
     lamp = LanternFlame(first, **{k: lz[k] for k in ('sway_px', 'stretch', 'flicker', 'glow') if k in lz}) \
-        if lz.get('on', True) else None
+        if lz.get('show', True) else None
     if lamp is not None:
         print(f'  lantern flame: {"found at x %d, wick y %d, moving softly" % (lamp.cx, lamp.base) if lamp.ok else "not found (left still)"}')
     for fi in range(nF):
@@ -441,14 +477,23 @@ def compose(folder, preview=False):
             if v > 0.01:
                 dark = 1 - cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
                 fr = apply_flash(fr, sky_v * dark, v)
-        if end_s and t >= intro + clip_dur:                 # end card over the last frame
-            p = min(1, (t - intro - clip_dur) / 0.4)
-            fr = (fr.astype(np.float32) * (1 - th['end_card']['dim'] * p)).astype(np.uint8)
-            tl, ln, sb = ec
-            blend(fr, tl[..., [2, 1, 0, 3]], (W - tl.shape[1]) // 2, 700, p)
-            blend(fr, ln[..., [2, 1, 0, 3]], (W - ln.shape[1]) // 2, 940, p)
-            blend(fr, sb[..., [2, 1, 0, 3]], (W - sb.shape[1]) // 2, 1060, p)
+        te = t - intro - clip_dur
+        if end_s and te >= 0:                               # signature end card over the last frame
+            p = ease(te / 0.45)
+            fr = (fr.astype(np.float32) * (1 - ecfg.get('dim', 0.82) * p)).astype(np.uint8)
+            card, lim, sim = ec
+            zs = 0.9 + 0.1 * ease(te / 0.6)
+            cimg = cv2.resize(card, None, fx=zs, fy=zs, interpolation=cv2.INTER_AREA)
+            blend(fr, cimg, (W - cimg.shape[1]) // 2, int(ecfg['logo_cy'] - cimg.shape[0] / 2), min(1, te / 0.35))
+            if lim is not None:
+                blend(fr, lim, (W - lim.shape[1]) // 2, int(ecfg['line_y'] - lim.shape[0] / 2), ease((te - 0.35) / 0.35))
+            if sim is not None:
+                blend(fr, sim, (W - sim.shape[1]) // 2, int(ecfg['sub_y'] - sim.shape[0] / 2), ease((te - 0.6) / 0.35))
+            if wm is not None and p < 1:
+                blend(fr, wm[0], wm[1], wm[2], wm[3] * (1 - p))
         else:
+            if wm is not None:
+                blend(fr, wm[0], wm[1], wm[2], wm[3])
             ci, hi = caption_at(t)
             if ci is not None:
                 key = (ci, hi)
