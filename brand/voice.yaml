@@ -15,7 +15,13 @@ speech:
   voice_settings: default                # do NOT pass stability/similarity; defaults match the design preview
   audio_tags: none                       # no [shouting], [angry], [deep voice], [sarcastic], [chuckles], ...:
                                          # every tag tried changed the voice or made it sound unserious
-  takes: 2                               # takes vary a little; Naresh picks one (~70 credits per 12 s take)
+  takes: 1                               # Naresh, 22 Dec 2026: ONE take only, never more ("I have locked the
+                                         # voice, don't waste credits"); ~83 credits per 12 s take
+  nonverbal: >-
+    A laugh or scoff (Naresh wants a mild 2-3 s scoff-laugh, not a written "हुँह"): record it on its own
+    1-take tts node with only the last line before it as context plus "[scoffs] [chuckles softly] हह… हह…",
+    cut out just the laugh and join it after the main take's last word (~0.35 s gap). The tag then can't
+    change the voice of the spoken lines. Reel 3: 49 credits.
   pacing: >-
     Plain text, "…" only at natural breath points: after बेटा, at the end of each clause and
     before the punchline. No pauses between single words (too slow), no stretched vowels.
@@ -24,10 +30,11 @@ speech:
     stops to think (after "जानते हो…", after a key word, before the twist), commas elsewhere.
     Picked style: reel 2026-12-22-log-kya-sochenge, take 2 (tts OsnJT8VOwvziWhboqPwA, hall 4I30MJ8vxmhDlCB2Vju7).
 
-effect:                                  # applied to BOTH takes before Naresh hears them (free, 0 credits):
-                                         # the echo is part of Baba's sound, a dry take doesn't sound like him.
-                                         # Pin each take (creative_add_flow_asset_node), wire an audio-effects
-                                         # node to each, run with generations_count 1 (else 4 identical copies).
+effect:                                  # on the take before Naresh hears it (free): the echo is part of Baba's
+                                         # sound. Apply it LOCALLY with engine/hall.py (brand/hall_ir.npy, measured
+                                         # from ElevenLabs' own hall node, difference ~30 dB down). Never run an
+                                         # audio-effects node for him: its card also plays the dry take, so he saw
+                                         # 4 clips for 2 takes (22 Dec 2026). Send him the finished file instead.
   model_id: eleven_audio_effects         # flow node type: audio-effects, wired from the take
   environment_id: hall                   # "big hall echo": booming, film-villain space. Naresh: always this,
                                          # unless he says otherwise; no other rooms, no dry takes to review

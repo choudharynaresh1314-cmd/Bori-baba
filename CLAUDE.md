@@ -47,9 +47,15 @@ script, and once he has approved it and sent the audio, make the video.
   **Baba's voice is locked** (Naresh, 21 Dec 2026) in `brand/voice.yaml`: the designed voice
   "Bori Baba - draft 3 (rough)" (`Rl5T5Vuf12MojNsdXO3c`) on `eleven_v3`, default settings, **no
   audio tags** (shouting/angry/deep-voice/sarcastic/chuckle tags changed the voice or made it
-  unserious; eleven_v4 and stability 0 make it drift), "…" only at natural breath points, 2 takes,
-  and the free `eleven_audio_effects` "hall" echo (distance 0.2) on **both takes before Naresh
-  hears them**: the echo is part of Baba's sound (a dry take confused him, 21 Dec 2026).
+  unserious; eleven_v4 and stability 0 make it drift), "…" only at natural breath points, **one
+  take only** (Naresh, 22 Dec 2026: "again you gave me four audio samples… don't waste credits"),
+  and the "hall" echo (distance 0.2) on it **before Naresh hears it**: the echo is part of Baba's
+  sound (a dry take confused him, 21 Dec 2026). Apply the echo locally with `engine/hall.py`
+  (ElevenLabs' hall measured as `brand/hall_ir.npy`), never with an audio-effects node: that card
+  also plays the dry take. Send him the finished MP3 with SendUserFile. A laugh or scoff (he wants a
+  mild 2-3 s scoff-laugh, not a written "हुँह") is recorded on its own small node with the last line
+  as context and joined after the take's last word, so the tag can't change the spoken voice
+  (`brand/voice.yaml` -> `nonverbal`).
   `brand/voice_reference.mp3` is the locked sound. The effected take he picks is the audio for the
   avatar video. **Never audition other voices again** (Naresh, 22 Dec 2026: "I need this voice only…
   I have already said to lock this voice"; he tried 5 library voices and kept this one). To make the
@@ -84,7 +90,8 @@ script, and once he has approved it and sent the audio, make the video.
   above forces, telling him which words changed and why.
 - Then record it in the locked voice (`brand/voice.yaml`): the lines as plain text with "…" at
   natural breath points, plus any phonetic spellings the voice needs (keep correct spelling in
-  `say:` for captions). Put the hall echo on both takes, then show him those for his pick.
+  `say:` for captions). One take, hall echo added locally (`engine/hall.py`), sent as one file.
+  (Superseded, 22 Dec 2026: the two-node canvas recipe below showed dry takes too; don't use it.)
   Naresh (21 Dec 2026): **unless he says otherwise, his audio is always Hall, distance 0.2 only**:
   never offer other rooms or effects, and don't present dry takes. To keep the dry card out of
   the chat, build it on the canvas instead of `creative_generate_speech`: two 1-take tts nodes

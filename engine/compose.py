@@ -31,6 +31,7 @@ reel.yaml (kind: avatar), content only:
   trim: true                  # cut the clip to the dialogue: starts on the first word, ends just
                               # after the last one (Naresh: no pauses before or after)
   flashes: [[5.9, 1.0], [12.4, 0.8]]   # optional: [time s, strength] of each lightning strike
+  steady_head: {box: [x, y, w, h], amount: 0.6}   # optional: hold back quick head sway (engine/steady.py)
   hook: "line 1\nline 2"      # optional: big hook text from the very first frame (also the cover),
                               # gone after his first sentence (theme avatar.hook)
   hold_after: 1.6             # optional: seconds kept after his last word before the end card
@@ -61,7 +62,7 @@ from lantern import LanternFlame   # noqa: E402
 
 SR = 44100
 KEYS = {'kind', 'title', 'clip', 'words', 'intro', 'storm', 'living_sky', 'music', 'music_start', 'end_card',
-        'caption', 'hashtags', 'notes', 'flashes', 'trim', 'end_strike', 'cuts', 'lantern', 'hold_after', 'hook'}
+        'caption', 'hashtags', 'notes', 'flashes', 'trim', 'end_strike', 'cuts', 'lantern', 'hold_after', 'hook', 'steady_head'}
 
 
 def load(folder):
@@ -494,6 +495,12 @@ def compose(folder, preview=False):
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     check_times = sorted({0.1, 0.3, intro + 0.05} | {intro + (words[ch[0]]['start'] + words[ch[-1]]['end']) / 2 for ch in chunks} | {total - 0.3})
     checks = {}
+    if reel.get('steady_head'):                         # Naresh, 22 Dec 2026: "moving his head too much"
+        from steady import steady_head
+        sh = reel['steady_head']
+        st = steady_head(frames, sh['box'], float(sh.get('amount', 0.6)), fps)
+        print(f"  head calmed: quick sway {st['before']:.0f} -> {st['after']:.0f} px, "
+              f"head speed {st['speed_before']:.0f} -> {st['speed_after']:.0f} px/s")
     first = frames[0]
     living = LivingSky(first, others=frames[::5]) if reel.get('living_sky') else None
     if living is not None:

@@ -5,6 +5,7 @@ words: words.json            # voice take 2 "thought pauses": tts OsnJT8VOwvziWh
 intro: 0
 trim: true
 hook: "\"लोग क्या सोचेंगे\" का सबसे बड़ा मज़ाक?"
+steady_head: {box: [270, 470, 300, 330], amount: 0.6}   # Naresh: "moving his head too much"; free fix first
 hold_after: 1.6              # Naresh: a slight smile when he finishes; keep it on screen before the card
 storm: false
 living_sky: false
