@@ -1,0 +1,15 @@
+kind: avatar
+title: "Lion and sheep (full reel)"
+clip: clip.mp4               # ElevenLabs node vbX9vZiC3E3wadUU2y9Q, generation mZ81lIyvMURaftIDThsh
+words: words.json            # voice take yHx3p6WATBtbDFpd0wtP (+ Hall echo LtRuwxwycWnTgzxmvWO0)
+intro: 0
+trim: true                   # Naresh: exactly the dialogue, no pause before or after
+storm: true
+living_sky: true
+flashes: [[5.95, 1.0], [12.35, 0.8]]   # Naresh: two strikes only, in the pauses
+music: grand_project-darkness-approaching-cinematic-danger-407228.mp3
+music_start: 10
+end_card: false              # the signature end card comes next
+caption: "शेर को भेड़ों की राय से फ़र्क नहीं पड़ता।"
+hashtags: ["#boribaba", "#baba", "#hindi", "#reels", "#motivation"]
+notes: "Scene image: ElevenLabs node jJ1H16YF2S8lUkTzChds (same cliff as the 10 s sample). Movement asked: head slightly down at first, slowly rises, one small left-hand gesture, back to calm."

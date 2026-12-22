@@ -25,6 +25,9 @@ reel.yaml (kind: avatar), content only:
   music: <file in brand/music/library>
   music_start: 10             # seconds into the track
   end_card: false
+  trim: true                  # cut the clip to the dialogue: starts on the first word, ends just
+                              # after the last one (Naresh: no pauses before or after)
+  flashes: [[5.9, 1.0], [12.4, 0.8]]   # optional: [time s, strength] of each lightning strike
   caption: "..."              # post caption (for the delivery note)
   hashtags: [...]
 """
@@ -48,7 +51,7 @@ from sky import LivingSky   # noqa: E402
 
 SR = 44100
 KEYS = {'kind', 'title', 'clip', 'words', 'intro', 'storm', 'living_sky', 'music', 'music_start', 'end_card',
-        'caption', 'hashtags', 'notes', 'flashes'}
+        'caption', 'hashtags', 'notes', 'flashes', 'trim'}
 
 
 def load(folder):
@@ -245,6 +248,22 @@ def compose(folder, preview=False):
         print(f'  word timings shifted by {shift:+.2f} s to match the clip audio')
         for w in words:
             w['start'] += shift; w['end'] += shift
+    if reel.get('trim'):
+        head, tail = av.get('trim_head', 0.04), av.get('trim_tail', 0.35)
+        s0 = max(0.0, words[0]['start'] - head)
+        e0 = min(clip_dur, words[-1]['end'] + tail)
+        f0, f1 = int(round(s0 * fps)), int(round(e0 * fps))
+        frames = frames[f0:f1]
+        voice = voice[int(s0 * SR):int(e0 * SR)].copy()
+        k = int(min(tail, 0.3) * SR)                              # fade the echo out, no click
+        voice[-k:] *= np.linspace(1, 0, k, dtype=np.float32) ** 2
+        for w in words:
+            w['start'] -= s0; w['end'] -= s0
+        clip_dur = len(frames) / fps
+        intro = 0.0
+        total = clip_dur + end_s
+        nF = int(round(total * fps))
+        print(f'  trimmed to the dialogue: {s0:.2f}-{e0:.2f} s of the clip -> {clip_dur:.2f} s')
     speech_end = words[-1]['end'] + intro
 
     # ---- audio mix
@@ -399,7 +418,8 @@ def compose(folder, preview=False):
                     cap_cache[key] = text_line_image(fonts, ws, c['size'], c['weight'], c['stroke'], col, hi=hi)[..., [2, 1, 0, 3]]
                 im = cap_cache[key]
                 blend(fr, im, (W - im.shape[1]) // 2, int(cap_y - im.shape[0] / 2))
-        blend(fr, name_img[..., [2, 1, 0, 3]], (W - name_img.shape[1]) // 2, name['y'], name['alpha'])
+        if av.get('show_name', True):
+            blend(fr, name_img[..., [2, 1, 0, 3]], (W - name_img.shape[1]) // 2, name['y'], name['alpha'])
         for ct in check_times:
             if abs(t - ct) < 0.5 / fps and ct not in checks:
                 checks[ct] = cv2.resize(fr, (W // 3, H // 3))
