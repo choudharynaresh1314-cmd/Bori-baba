@@ -61,8 +61,11 @@ script, and once he has approved it and sent the audio, make the video.
 - 4-7 lines, 20-45 s. Line 1 = hook (the viewer's situation or the follower's question in one
   line). Build the setup, then **the punchline is the last line** (`punch:` on its key word).
   Put `lock:` on the line just before the punchline (Baba "taps" his padlock: clank + glint).
-- Tone: deadpan and dry. Baba is calm and slow; the joke is in what he says, not in shouting.
-  Address the viewer as बेटा / बच्चा. Pauses (…) before the punch help the voice.
+- Tone: **the middle path** (Naresh, 22 Dec 2026): serious delivery, sharp line. Baba is calm,
+  slow and serious, never jokes or acts funny; the words carry a sting or a twist, so the viewer
+  smiles though he doesn't. About one reel in three may be a purely serious saying (variety),
+  never motivational-quote filler; the rest are sharp, sarcastic takes on everyday life (what
+  brands buy). Address the viewer as बेटा / बच्चा. Pauses (…) before the punch help the voice.
 - Formats: **Baba Ka Pravachan** (`format: pravachan`, optional `hook:` text on top),
   **Baba Se Sawaal** (`format: sawaal`, `question:` card with the follower's question; Baba's
   first line answers it), **Baba Ki Kahaniyan** (`format: kahani`, a 30-45 s story with a
