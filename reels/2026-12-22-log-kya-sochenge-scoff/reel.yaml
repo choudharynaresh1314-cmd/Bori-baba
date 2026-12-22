@@ -1,0 +1,17 @@
+kind: avatar
+title: "लोग क्या सोचेंगे, scoff ending (reel 3)"
+clip: clip.mp4               # ElevenLabs node 4uOioeQxTqUwD4L2loo5, generation Rjro1B7a08p3IPamAur9 (not committed: re-download)
+words: words.json            # take 1 (M5MPDgE6jcDTj5VXmnBS) snapped to real pauses + the laugh as a "nocap" entry
+intro: 0
+trim: true
+hook: "\"लोग क्या सोचेंगे\" का सबसे बड़ा मज़ाक?"
+hold_after: 0.4              # after the laugh (the last "talk" entry); the voice file ends 0.35 s after it
+storm: false
+living_sky: false
+lantern: true
+music: savannamusic-nightmare-231391.mp3   # same quiet cave drone as reel 2
+music_start: 18
+end_card: true
+caption: "जानते हो \"लोग क्या सोचेंगे\" का सबसे बड़ा मज़ाक क्या है?"
+hashtags: ["#boribaba", "#hindi", "#reels", "#logkyasochenge", "#life"]
+notes: "Same cave and pose as reel 2 (scene node bVuCiT1BxBvSiFWZYyHj). Naresh, 22 Dec 2026: only his three lines, then a mild 2-3 s scoff-laugh (not loud: Baba stays calm). Motion prompt asks for an almost still head (reel 2's head moved too much). Music stays down under the laugh (nocap entry in words.json); the end card follows the laugh."

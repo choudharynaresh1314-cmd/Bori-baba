@@ -35,6 +35,7 @@ reel.yaml (kind: avatar), content only:
   hook: "line 1\nline 2"      # optional: big hook text from the very first frame (also the cover),
                               # gone after his first sentence (theme avatar.hook)
   hold_after: 1.6             # optional: seconds kept after his last word before the end card
+                              # words.json entries with "nocap": true (a laugh) count as speech, no caption
                               # (e.g. his small smile at the end); default theme trim_tail 0.35
   end_strike: true            # one more strike just after the last word; the reel runs on until
                               # its roll fades (theme avatar.end_strike_tail), then ends
@@ -289,14 +290,18 @@ def compose(folder, preview=False):
         total = clip_dur + end_s
         nF = int(round(total * fps))
         print(f'  trimmed to the dialogue: {s0:.2f}-{e0:.2f} s of the clip -> {clip_dur:.2f} s')
-    speech_end = words[-1]['end'] + intro
+    # entries with "nocap" (e.g. his scoff-laugh, reel 3) count as speech for trim, music and the
+    # end card, but get no caption
+    talk = words
+    words = [w for w in talk if not w.get('nocap')]
+    speech_end = talk[-1]['end'] + intro
 
     # ---- audio mix
     n = int(total * SR) + SR // 10
     mixb = np.zeros(n, np.float32)
     i0 = int(intro * SR)
     mixb[i0:i0 + len(voice)] += voice[:n - i0]
-    env, spans = speech_env(words, n, intro)
+    env, spans = speech_env(talk, n, intro)
     sp = np.concatenate([mixb[int(a * SR):int(b * SR)] for a, b in spans]) if spans else mixb
     v_db = 20 * np.log10(np.sqrt(np.mean(sp ** 2)) + 1e-9)          # Baba's speaking level
     rel = lambda y, db: 10 ** ((v_db + db - 20 * np.log10(np.sqrt(np.mean(y ** 2)) + 1e-9)) / 20)

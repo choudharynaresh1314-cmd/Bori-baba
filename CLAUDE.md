@@ -200,6 +200,11 @@ Start from `reels/_template_avatar/reel.yaml`.
    for real pauses and move any word that starts inside one to the pause's end. The avatar clip
    can pass GitHub's 100 MB limit, so `reels/*/clip.mp4` isn't committed: reel.yaml names the
    generation to re-download.
+   **Reel 3 additions** (22 Dec 2026): a laugh or scoff at the end is an entry in words.json with
+   `"nocap": true` (start/end measured on the voice): it counts as speech for the trim, the music
+   ducking and the end card, but gets no caption. `engine/steady.py` (`steady_head:` in reel.yaml)
+   can hold back quick head sway in post; not yet approved by Naresh, so use it only when he asks.
+   A motion prompt asking for an almost still head cut head speed only ~25% (41 -> 31 px/s).
    Motion prompt that worked (lion reel): head slightly down at first, slowly rises while he speaks,
    one small slow left-hand gesture midway, then back to the calm pose; static camera.
 4. QA the check sheet (captions off the mouth, sky flash only in the sky), then deliver as below.
