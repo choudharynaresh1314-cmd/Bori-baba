@@ -128,6 +128,15 @@ script, and once he has approved it and sent the audio, make the video.
    Naresh, 22 Dec 2026: no "बोरी बाबा" name on the video (theme `avatar.show_name: false`); `trim: true`
    cuts the reel to the dialogue (starts on the first word, ends 0.35 s after the last, echo faded),
    no pause before or after; at most 2 lightning strikes (`flashes:`), placed in the pauses.
+   A strike inside the dialogue must land its crack in a real pause between words (check
+   words.json for gaps): only the words duck it, so the crack is heard (~6 dB under his voice)
+   and the roll stays ~13 dB under the next words (theme `strike_db`, `strike_duck`; Naresh,
+   22 Dec 2026: the bridged ducking had made the strikes silent).
+   The lantern flame moves softly on its own (`engine/lantern.py`, theme `avatar.lantern`): small
+   sway from the wick, a little height and brightness flicker, wire guard kept still.
+   Loudness (Naresh, 22 Dec 2026: "too loud ... without changing the voice at all"): his voice goes
+   in untouched (no compressor, peaks pass under the -1.5 dBFS ceiling) and avatar reels are
+   mastered to -16 LUFS (theme `avatar.loudness`), not -14.
    Motion prompt that worked (lion reel): head slightly down at first, slowly rises while he speaks,
    one small slow left-hand gesture midway, then back to the calm pose; static camera.
 4. QA the check sheet (captions off the mouth, sky flash only in the sky), then deliver as below.

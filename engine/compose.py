@@ -6,6 +6,7 @@
 The clip already has Baba talking with his voice (Hall echo). This adds, in the locked look:
   - vertical 1080x1920 framing (a 9:16 clip is scaled; anything wider sits on a blurred
     extension of itself, never cropped at the sides: the stick and lantern sit at the edges)
+  - a softly moving lantern flame (engine/lantern.py; theme avatar.lantern)
   - an optional storm intro: the first frame held with a slow settle, lightning flashes in the
     sky and synthesised thunder (no licence needed), plus a second roll after the last word
   - word-by-word captions timed from the ElevenLabs word timings (words.json), the spoken word
@@ -48,6 +49,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
 from render import Fonts, text_line_image, blend, end_card_images, PUNCT   # noqa: E402
 from sky import LivingSky   # noqa: E402
+from lantern import LanternFlame   # noqa: E402
 
 SR = 44100
 KEYS = {'kind', 'title', 'clip', 'words', 'intro', 'storm', 'living_sky', 'music', 'music_start', 'end_card',
@@ -115,19 +117,19 @@ def thunder(seed, seconds=4.5, crack=True):
     return y.astype(np.float32)
 
 
-def speech_env(words, n, offset):
-    """1 while Baba speaks (gaps under 0.45 s bridged), 0 elsewhere; 0.3 s smooth ramps."""
+def speech_env(words, n, offset, bridge=0.45, tail=0.15, ramp=0.3):
+    """1 while Baba speaks (gaps under `bridge` s bridged), 0 elsewhere; smooth ramps."""
     e = np.zeros(n, np.float32)
     spans = []
     for w in words:
         a, b = w['start'] + offset, w['end'] + offset
-        if spans and a - spans[-1][1] < 0.45:
+        if spans and a - spans[-1][1] < bridge:
             spans[-1][1] = b
         else:
             spans.append([a, b])
     for a, b in spans:
-        e[int(a * SR):int((b + 0.15) * SR)] = 1
-    k = int(0.3 * SR)
+        e[int(a * SR):int((b + tail) * SR)] = 1
+    k = max(1, int(ramp * SR))
     return movavg(e, k), spans
 
 
@@ -239,7 +241,9 @@ def compose(folder, preview=False):
     # ---- voice from the clip, and where speech really starts (align words.json to it)
     voice_raw = ff_audio(clip)
     # even out Baba's voice on its own (not the whole mix), so the master limiter barely works
-    voice = ff_audio(clip, af='acompressor=threshold=-26dB:ratio=3:attack=6:release=110:makeup=3')
+    # Naresh, 22 Dec 2026: "the audio is too loud ... fix it without changing the voice at all":
+    # the voice goes in exactly as ElevenLabs made it (no compressor) unless the theme asks for one
+    voice = ff_audio(clip, af=av['voice_compressor']) if av.get('voice_compressor') else voice_raw.copy()
     words = json.loads((folder / reel['words']).read_text(encoding='utf-8'))
     rms = librosa.feature.rms(y=voice_raw, frame_length=1024, hop_length=256)[0]
     on = np.argmax(rms > rms.max() * 0.12) * 256 / SR
@@ -288,20 +292,29 @@ def compose(folder, preview=False):
             strike = strike[int((crack - pre) * SR):int((crack + 7.5) * SR)]
             strike *= np.minimum(1, np.arange(len(strike)) / (0.08 * SR))
             strike *= np.minimum(1, (len(strike) - np.arange(len(strike))) / (2.0 * SR))
+        # a strike inside the dialogue lands its crack in a pause (Naresh, 22 Dec 2026: the strikes
+        # weren't heard): the crack is set against Baba's voice (strike_db) and only the words
+        # themselves duck it (no bridging of short pauses), so the crack sounds in the pause and the
+        # roll stays low under the next words
+        env_w, _ = speech_env(words, n, intro, bridge=0.0, tail=0.03, ramp=0.04)
         for k, (t0, strength) in enumerate(flashes):
+            inside = spans and spans[0][0] < t0 < spans[-1][1]
             if real.exists():
                 th_y = strike
                 d = int((t0 - pre + 0.05) * SR)                   # crack lands with the flash
-                loud = th_y[int(pre * SR):int((pre + 2.5) * SR)]
+                loud = th_y[int(pre * SR):int((pre + (0.3 if inside else 2.5)) * SR)]
             else:
                 th_y = thunder(seed=7 + k)
                 d = int((t0 + 0.12) * SR)                         # sound follows the flash a little
-                loud = th_y[:int(1.5 * SR)]
-            th_y = th_y * rel(loud, av['thunder_db']) * strength
+                loud = th_y[:int((0.3 if inside else 1.5) * SR)]
+            th_y = th_y * rel(loud, av['strike_db'] if inside else av['thunder_db']) * strength
             if d < 0:
                 th_y, d = th_y[-d:], 0
             seg = th_y[:max(0, n - d)]
-            duck = 1 - 0.7 * env[d:d + len(seg)]                  # never fights the voice
+            if inside:
+                duck = 1 - av['strike_duck'] * env_w[d:d + len(seg)]
+            else:
+                duck = 1 - 0.7 * env[d:d + len(seg)]              # never fights the voice
             mixb[d:d + len(seg)] += seg * duck
     mname = reel.get('music')
     if mname and mname != 'none':
@@ -352,7 +365,7 @@ def compose(folder, preview=False):
     ec = end_card_images(fonts, th) if end_s else None
 
     out = ROOT / 'output' / f'{folder.name}.mp4'
-    target = th['audio']['loudness']
+    target = av.get('loudness', th['audio']['loudness'])
 
     def integrated(path, af=None):
         cmd = ['ffmpeg', '-hide_banner', '-nostats', '-i', str(path)]
@@ -362,7 +375,7 @@ def compose(folder, preview=False):
 
     # Levels are already balanced against Baba's voice above, so no compressor here (it would
     # squash the voice and push the thunder/music up): gain to the target, then a peak limiter.
-    lim = 'alimiter=limit=0.7:attack=3:release=80:level=false'            # peaks ~-3 dBFS (AAC headroom)
+    lim = f'alimiter=limit={av.get("limit", 0.7)}:attack=3:release=80:level=false'   # peak ceiling (AAC headroom)
     g = target - integrated(tmp_wav)
     for _ in range(3):                                                     # the limiter eats a little: correct for it
         got = integrated(tmp_wav, f'volume={g:.2f}dB,{lim}')
@@ -384,6 +397,11 @@ def compose(folder, preview=False):
     if living is not None:
         print(f'  living sky: painted bolt {"found, hidden between flashes" if living.has_bolt else "none"}; '
               f'horizon y {living.ridge.min()}-{living.ridge.max()}')
+    lz = av.get('lantern') or {}
+    lamp = LanternFlame(first, **{k: lz[k] for k in ('sway_px', 'stretch', 'flicker', 'glow') if k in lz}) \
+        if lz.get('on', True) else None
+    if lamp is not None:
+        print(f'  lantern flame: {"found at x %d, wick y %d, moving softly" % (lamp.cx, lamp.base) if lamp.ok else "not found (left still)"}')
     for fi in range(nF):
         t = fi / fps
         v = flash_env(t, flashes) if storm else 0.0
@@ -398,6 +416,8 @@ def compose(folder, preview=False):
             fr = frames[k].copy()
             if living is not None:
                 fr = living.frame(fr, t, v)
+        if lamp is not None:
+            fr = lamp.frame(fr, t)
         if storm and living is None:
             if v > 0.01:
                 dark = 1 - cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255

@@ -6,7 +6,7 @@ intro: 0
 trim: true                   # Naresh: exactly the dialogue, no pause before or after
 storm: true
 living_sky: true
-flashes: [[5.95, 1.0], [12.35, 0.8]]   # Naresh: two strikes only, in the pauses
+flashes: [[5.9, 1.0], [12.3, 0.8]]   # Naresh: two strikes only, in the pauses
 music: grand_project-darkness-approaching-cinematic-danger-407228.mp3
 music_start: 10
 end_card: false              # the signature end card comes next

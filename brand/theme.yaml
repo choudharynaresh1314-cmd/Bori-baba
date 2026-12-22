@@ -1,7 +1,7 @@
 # Bori Baba — the locked look. Every reel uses this; reels carry content only.
 # Change only when Naresh asks for a new look: bump `version`, run
 # `python engine/preview.py` and show him output/preview_theme.png.
-version: 3   # v3 (22 Dec 2026): no name on avatar reels, dialogue trimmed; v2: `avatar` block
+version: 4   # v4 (22 Dec 2026): lantern flame moves softly, strikes heard in the pauses; v3: no name, trim
 
 video: {width: 1080, height: 1920, fps: 30}
 
@@ -72,6 +72,12 @@ audio:
 
 avatar:                      # post-production of ElevenLabs avatar clips (engine/compose.py)
   show_name: false           # Naresh, 22 Dec 2026: no "बोरी बाबा" name on the video
+  # Naresh, 22 Dec 2026: "the audio is too loud ... without changing the voice at all": his voice
+  # goes in untouched (no compressor; ElevenLabs makes it about -15 LUFS) and the reel is mastered
+  # a little under the usual -14, like spoken content on a phone
+  loudness: -16
+  voice_compressor: ""       # e.g. "acompressor=threshold=-26dB:ratio=3:attack=6:release=110:makeup=3" (off)
+  limit: 0.84                # peak ceiling -1.5 dBFS: high enough that his voice's own peaks pass untouched
   trim_head: 0.04            # with `trim: true`, start this much before the first word
   trim_tail: 0.35            # ... and end this much after the last one (echo faded out)
   captions_center_y: 1385    # same caption line as the still reels
@@ -79,5 +85,13 @@ avatar:                      # post-production of ElevenLabs avatar clips (engin
   # levels in dB relative to Baba's speaking voice (the mix is then mastered to audio.loudness)
   # Naresh, 21 Dec 2026: "all these sounds should be low and dialogue needs to be clearly heard"
   thunder_db: -13            # lightning/thunder (Pixabay strike, brand/sfx/library), ducked to 30% under the voice
+  strike_db: -5              # a strike inside the dialogue: its crack (in a pause) against Baba's voice
+  strike_duck: 0.75          # ... and the roll under his words drops to 25% (~-12 dB), so he stays clear
+  lantern:                   # Naresh, 22 Dec 2026: the flame moves "softly, not too much"
+    on: true
+    sway_px: 3.5             # flame tip sways at most this far (wick stays put)
+    stretch: 0.06            # flame height grows/shrinks at most 6%
+    flicker: 0.05            # flame brightness at most +-5%
+    glow: 0.03               # its light on the glass and rock at most +-3%
   music_gap_db: -16          # music where nobody speaks (up in the gaps, still low)
   music_under_db: -26        # music under Baba's voice
