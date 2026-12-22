@@ -29,6 +29,8 @@ reel.yaml (kind: avatar), content only:
   trim: true                  # cut the clip to the dialogue: starts on the first word, ends just
                               # after the last one (Naresh: no pauses before or after)
   flashes: [[5.9, 1.0], [12.4, 0.8]]   # optional: [time s, strength] of each lightning strike
+  end_strike: true            # one more strike just after the last word; the reel runs on until
+                              # its roll fades (theme avatar.end_strike_tail), then ends
   caption: "..."              # post caption (for the delivery note)
   hashtags: [...]
 """
@@ -53,7 +55,7 @@ from lantern import LanternFlame   # noqa: E402
 
 SR = 44100
 KEYS = {'kind', 'title', 'clip', 'words', 'intro', 'storm', 'living_sky', 'music', 'music_start', 'end_card',
-        'caption', 'hashtags', 'notes', 'flashes', 'trim'}
+        'caption', 'hashtags', 'notes', 'flashes', 'trim', 'end_strike'}
 
 
 def load(folder):
@@ -254,6 +256,8 @@ def compose(folder, preview=False):
             w['start'] += shift; w['end'] += shift
     if reel.get('trim'):
         head, tail = av.get('trim_head', 0.04), av.get('trim_tail', 0.35)
+        if reel.get('end_strike'):
+            tail = av.get('end_strike_tail', 2.5)
         s0 = max(0.0, words[0]['start'] - head)
         e0 = min(clip_dur, words[-1]['end'] + tail)
         f0, f1 = int(round(s0 * fps)), int(round(e0 * fps))
@@ -280,6 +284,8 @@ def compose(folder, preview=False):
     v_db = 20 * np.log10(np.sqrt(np.mean(sp ** 2)) + 1e-9)          # Baba's speaking level
     rel = lambda y, db: 10 ** ((v_db + db - 20 * np.log10(np.sqrt(np.mean(y ** 2)) + 1e-9)) / 20)
     flashes = [tuple(x) for x in reel.get('flashes', [])]
+    if reel.get('end_strike'):                       # Naresh, 22 Dec 2026: a strike when he finishes
+        flashes.append((speech_end + av.get('end_strike_after', 0.2), 1.0))
     if storm:
         if not flashes:
             flashes = [(0.25, 1.0)] if intro > 0.5 else []
@@ -299,7 +305,15 @@ def compose(folder, preview=False):
         env_w, _ = speech_env(words, n, intro, bridge=0.0, tail=0.03, ramp=0.04)
         for k, (t0, strength) in enumerate(flashes):
             inside = spans and spans[0][0] < t0 < spans[-1][1]
-            if real.exists():
+            after = spans and t0 >= spans[-1][1]
+            if real.exists() and after:                           # the closing strike: its loudest
+                th_y = strike                                     # moment set against his voice
+                d = int((t0 - pre + 0.05) * SR)
+                body = th_y[int(pre * SR):int((pre + 2.5) * SR)]
+                w = int(0.25 * SR)
+                loud = max((body[i:i + w] for i in range(0, len(body) - w, w // 2)),
+                           key=lambda y: float(np.mean(y ** 2)))
+            elif real.exists():
                 th_y = strike
                 d = int((t0 - pre + 0.05) * SR)                   # crack lands with the flash
                 loud = th_y[int(pre * SR):int((pre + (0.3 if inside else 2.5)) * SR)]
@@ -307,11 +321,12 @@ def compose(folder, preview=False):
                 th_y = thunder(seed=7 + k)
                 d = int((t0 + 0.12) * SR)                         # sound follows the flash a little
                 loud = th_y[:int((0.3 if inside else 1.5) * SR)]
-            th_y = th_y * rel(loud, av['strike_db'] if inside else av['thunder_db']) * strength
+            db = av['strike_db'] if inside else av['end_strike_db'] if (after and real.exists()) else av['thunder_db']
+            th_y = th_y * rel(loud, db) * strength
             if d < 0:
                 th_y, d = th_y[-d:], 0
             seg = th_y[:max(0, n - d)]
-            if inside:
+            if inside or after:
                 duck = 1 - av['strike_duck'] * env_w[d:d + len(seg)]
             else:
                 duck = 1 - 0.7 * env[d:d + len(seg)]              # never fights the voice
@@ -328,6 +343,10 @@ def compose(folder, preview=False):
         t = np.arange(n) / SR
         fade = np.minimum(1, t / 0.8) * np.minimum(1, (total - t) / 1.2).clip(0, 1)
         mixb += m * gain * fade
+    if reel.get('trim') and not end_s:                     # the roll fades out with the last frame
+        kf = int(0.6 * SR); e1 = int(total * SR)
+        mixb[max(0, e1 - kf):e1] *= np.linspace(1, 0, min(kf, e1), dtype=np.float32) ** 1.5
+        mixb[e1:] = 0
     tmp_wav = ROOT / 'output' / f'{folder.name}_mix.wav'
     tmp_wav.parent.mkdir(exist_ok=True)
     pk = np.abs(mixb).max()

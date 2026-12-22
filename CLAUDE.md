@@ -136,7 +136,12 @@ script, and once he has approved it and sent the audio, make the video.
    sway from the wick, a little height and brightness flicker, wire guard kept still.
    Loudness (Naresh, 22 Dec 2026: "too loud ... without changing the voice at all"): his voice goes
    in untouched (no compressor, peaks pass under the -1.5 dBFS ceiling) and avatar reels are
-   mastered to -16 LUFS (theme `avatar.loudness`), not -14.
+   mastered to -16 LUFS (theme `avatar.loudness`), not -14. He checked -16 on his phone and it's
+   fine (Reels guides give -14 to -16 LUFS, peaks under -1 dBTP); the "too loud" came from the
+   old voice compressor, so never squeeze the voice to make it louder.
+   `end_strike: true` (Naresh, 22 Dec 2026: "add one lightning strike at last when he finishes"):
+   a strike 0.2 s after the last word, its roll ~8 dB under his voice, and the reel runs on 2.5 s
+   after the last word while the roll fades out (the end card, once made, follows it).
    Motion prompt that worked (lion reel): head slightly down at first, slowly rises while he speaks,
    one small slow left-hand gesture midway, then back to the calm pose; static camera.
 4. QA the check sheet (captions off the mouth, sky flash only in the sky), then deliver as below.
