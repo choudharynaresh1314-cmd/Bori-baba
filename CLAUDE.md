@@ -111,8 +111,19 @@ script, and once he has approved it and sent the audio, make the video.
 
 ## Finishing an avatar clip (engine/compose.py, the main path since 21 Dec 2026)
 **Quality bar:** `reels/2026-12-21-lion-sheep` (Naresh approved it as the first finished reel,
-22 Dec 2026: "very good, first video is done"). Every new avatar reel matches its look, sound,
-pacing, corner mark and end card; when unsure, render or inspect it and copy its choices.
+22 Dec 2026: "very good, first video is done"). What stays the same in every reel: Baba himself
+(`character/prompt.md` and the references), his voice, the captions, the corner mark, the end
+card, the trim and the sound balance (voice untouched, background low, -16 LUFS).
+**What changes every reel** (Naresh, 22 Dec 2026: "not every time there will be the same
+background and lightning; character remains same but background places and his pose differ in
+each video"): the place and his pose. Make a new scene image per reel (step 1) with Baba in the
+pose that fits the line (sitting, standing, walking with the stick, leaning...), checked against
+`character/prompt.md`. Scene effects follow that scene, never copied from the lion reel: lightning
+only in a storm, the lantern flame only where there is a lantern (`lantern: false` otherwise), a
+music track that fits the place. Since only Baba moves in the avatar clip, plan for every place
+what must move (water, fire, leaves, mist, rain) and either choose a moment where it can be still
+or add gentle motion in post the way the sky and lantern are done; say how in the reel's `notes`.
+Start from `reels/_template_avatar/reel.yaml`.
 1. Scene: the master as reference in an image model (Nano Banana 3, 9:16, 2K: real charge about
    230 credits, half the estimate), then check it against `character/prompt.md`. A 9:16 image
    gives a 9:16 clip. Talking video: `heygen-avatar6-turbo` from that image + the echoed voice.

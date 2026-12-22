@@ -1,0 +1,23 @@
+# Avatar reel (engine/compose.py). Copy this folder to reels/YYYY-MM-DD-slug/.
+# Naresh, 22 Dec 2026: Baba stays the same in every reel, but the PLACE and his POSE change from
+# reel to reel. So the scene switches below follow this reel's scene; only the branding, captions,
+# voice and sound balance are fixed (brand/theme.yaml). Content only, no styling keys.
+kind: avatar
+title: "..."
+clip: clip.mp4               # heygen-avatar6-turbo output, downloaded with curl
+words: words.json            # ElevenLabs word timings of the voice take
+intro: 0
+trim: true                   # starts on his first word, no pause before or after
+music: <track in brand/music/library>   # pick one that fits the place; low under his voice
+music_start: 0
+end_card: true               # signature end card (logo, tagline, @bori.baba)
+# --- scene switches: set them for THIS scene ---
+storm: false                 # true only if the place has a storm (lightning + thunder)
+living_sky: false            # true only with a painted storm sky (hides the frozen bolt)
+# flashes: [[t, 1.0]]        # storm only: at most 2 strikes, cracks in real pauses
+# end_strike: true           # storm only: a strike when he finishes
+lantern: true                # false if the scene has no lantern (or a fire/sun the finder could mistake)
+# cuts: [[a, b]]             # only to remove a word (engine/cut.py)
+caption: "..."
+hashtags: ["#boribaba", "#baba", "#hindi", "#reels"]
+notes: "Place: ... Pose: ... What should move in this place and how it is handled: ..."

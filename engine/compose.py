@@ -6,7 +6,8 @@
 The clip already has Baba talking with his voice (Hall echo). This adds, in the locked look:
   - vertical 1080x1920 framing (a 9:16 clip is scaled; anything wider sits on a blurred
     extension of itself, never cropped at the sides: the stick and lantern sit at the edges)
-  - a softly moving lantern flame (engine/lantern.py; theme avatar.lantern)
+  - a softly moving lantern flame (engine/lantern.py; theme avatar.lantern; `lantern: false` in a
+    reel whose scene has no lantern, or has a fire or sun the finder could mistake for one)
   - an optional storm intro: the first frame held with a slow settle, lightning flashes in the
     sky and synthesised thunder (no licence needed), plus a second roll after the last word
   - word-by-word captions timed from the ElevenLabs word timings (words.json), the spoken word
@@ -56,7 +57,7 @@ from lantern import LanternFlame   # noqa: E402
 
 SR = 44100
 KEYS = {'kind', 'title', 'clip', 'words', 'intro', 'storm', 'living_sky', 'music', 'music_start', 'end_card',
-        'caption', 'hashtags', 'notes', 'flashes', 'trim', 'end_strike', 'cuts'}
+        'caption', 'hashtags', 'notes', 'flashes', 'trim', 'end_strike', 'cuts', 'lantern'}
 
 
 def load(folder):
@@ -479,7 +480,7 @@ def compose(folder, preview=False):
               f'horizon y {living.ridge.min()}-{living.ridge.max()}')
     lz = av.get('lantern') or {}
     lamp = LanternFlame(first, **{k: lz[k] for k in ('sway_px', 'stretch', 'flicker', 'glow') if k in lz}) \
-        if lz.get('show', True) else None
+        if reel.get('lantern', lz.get('show', True)) else None   # `lantern: false` for a scene with no lantern
     if lamp is not None:
         print(f'  lantern flame: {"found at x %d, wick y %d, moving softly" % (lamp.cx, lamp.base) if lamp.ok else "not found (left still)"}')
     for fi in range(nF):
