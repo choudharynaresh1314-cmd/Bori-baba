@@ -93,7 +93,7 @@ avatar:                      # post-production of ElevenLabs avatar clips (engin
   watermark:                 # Naresh, 22 Dec 2026: text only, right at the top-right corner
     show: true
     file: brand/logo/watermark.png   # his gold BORI BABA lettering (brand/logo/make_assets.py)
-    scale: 0.45              # letters ~26 px tall (a touch bigger than the first version's 22)
+    scale: 0.415             # letters ~24 px tall (Naresh, 22 Dec 2026: one point smaller than 26)
     right: 1032              # 48 px from the right edge
     top: 60                  # 60 px from the top
     pad: 18                  # the shadow margin inside watermark.png
@@ -107,12 +107,17 @@ avatar:                      # post-production of ElevenLabs avatar clips (engin
     logo_cy: 700
     ring: 3                  # thin gold ring in his wordmark's colour
     lines:                   # Naresh, 22 Dec 2026: his tagline + handle (all above y 1248, Reels bottom UI)
-      - {text: "For those who seek", size: 54, weight: 500, y: 1020, at: 0.35}
-      - {text: "unfiltered wisdom.", size: 54, weight: 600, y: 1086, gold: true, at: 0.5}
-      - {text: "@bori.baba", size: 42, weight: 500, y: 1172, at: 0.8}
-    sfx: clank               # padlock clank as the logo lands
-    sfx_at: 0.3
-    sfx_db: -10
+      - {text: "For those who seek", size: 46, weight: 500, y: 1012, at: 0.35}   # smaller, no full stop
+      - {text: "unfiltered wisdom", size: 46, weight: 600, y: 1068, gold: true, at: 0.5}  # (Naresh, 22 Dec 2026)
+      - {text: "@bori.baba", size: 38, weight: 500, y: 1142, at: 0.8}
+    sfx: bloom               # smooth swell into a warm low chord as the logo lands (not the clank:
+    sfx_at: -0.35            # Naresh, 22 Dec 2026, "should be smooth"); its swell starts before the card
+    sfx_db: -12
+    roll_fade_lead: 0.4      # the closing strike's rumble fades out smoothly from 0.4 s before the card
+    roll_fade: 0.5           # ... over 0.5 s, ending before the sample's late thunder burst, so the
+    roll_under_card: 1.0     # card's swell takes over with no hit (Naresh, 22 Dec 2026: "should be smooth")
+    music_fade_lead: 0.4     # the background music fades out from 0.4 s before the card ...
+    music_fade: 0.55         # ... over 0.55 s (a track's beat must never land on the card)
   lantern:                   # Naresh, 22 Dec 2026: the flame moves "softly, not too much"
     show: true
     sway_px: 3.5             # flame tip sways at most this far (wick stays put)

@@ -148,9 +148,14 @@ script, and once he has approved it and sent the audio, make the video.
    Every avatar reel carries the corner mark: his gold BORI BABA lettering alone, no photo,
    ~26 px tall, right at the top-right corner (48 px from the right, 60 px from the top; Naresh,
    22 Dec 2026: "exact near corner", "text is enough"). `end_card: true` adds the signature end
-   card (theme `avatar.end_card`): the frame dims, his round logo with a thin gold ring lands with
-   a padlock clank, then his tagline "For those who seek / unfiltered wisdom." (second line gold)
-   and his handle @bori.baba (Naresh's own words, 22 Dec 2026; don't swap in other lines);
+   card (theme `avatar.end_card`): the frame dims, his round logo with a thin gold ring comes in
+   on a smooth sound (`bloom`: a soft swell into a warm low chord, synthesised in engine/sounds.py;
+   Naresh, 22 Dec 2026: the clank "should be smooth"), then his tagline "For those who seek /
+   unfiltered wisdom" (no full stop, second line gold, small) and his handle @bori.baba (his own
+   words; don't swap in other lines). Before the card the closing strike's rumble and the music
+   fade out smoothly, so no thunder burst or music beat lands on it (check the ending's loudness
+   in 50 ms steps: no jump over ~3 dB once the card starts). Corner mark ~24 px tall (one point
+   smaller than 26, Naresh 22 Dec 2026);
    2.8 s, starting 1 s after his last word when there's a closing strike. YAML: never name a
    switch `on:` (YAML reads it as true); use `show:`.
    Motion prompt that worked (lion reel): head slightly down at first, slowly rises while he speaks,

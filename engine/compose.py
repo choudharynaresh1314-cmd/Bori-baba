@@ -331,6 +331,11 @@ def compose(folder, preview=False):
                 duck = 1 - av['strike_duck'] * env_w[d:d + len(seg)]
             else:
                 duck = 1 - 0.7 * env[d:d + len(seg)]              # never fights the voice
+            if after and end_s:                                   # the end card's sound takes over:
+                tt = (d + np.arange(len(seg))) / SR               # the roll eases down (smoothly) under
+                c0 = intro + clip_dur - ecfg.get('roll_fade_lead', 0.5)   # it, so its late burst
+                x = np.clip((tt - c0) / ecfg.get('roll_fade', 0.9), 0, 1) # doesn't land as a hit
+                duck = duck * (1 - ecfg.get('roll_under_card', 0.85) * x * x * (3 - 2 * x))
             mixb[d:d + len(seg)] += seg * duck
     mname = reel.get('music')
     if mname and mname != 'none':
@@ -343,9 +348,16 @@ def compose(folder, preview=False):
         gain = g_gap + (g_under - g_gap) * env
         t = np.arange(n) / SR
         fade = np.minimum(1, t / 0.8) * np.minimum(1, (total - t) / 1.2).clip(0, 1)
+        if end_s:                                          # music leaves before the end card, so the
+            x = np.clip((t - (intro + clip_dur - ecfg.get('music_fade_lead', 0.4))) /   # card has only its
+                        ecfg.get('music_fade', 0.55), 0, 1)                             # smooth bloom (no beat
+            fade = fade * (1 - x * x * (3 - 2 * x))                                     # landing on it)
         mixb += m * gain * fade
     if end_s:                                              # the padlock clank as the logo lands
         ck = ROOT / 'brand/sfx' / f"{ecfg.get('sfx', 'clank')}.wav"
+        if not ck.exists():                                # the synthesised kit isn't committed
+            import sounds
+            sounds.build()
         if ck.exists():
             y = ff_audio(ck)
             d = int((intro + clip_dur + ecfg.get('sfx_at', 0.3)) * SR)
