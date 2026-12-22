@@ -116,8 +116,8 @@ avatar:                      # post-production of ElevenLabs avatar clips (engin
     roll_fade_lead: 0.4      # the closing strike's rumble fades out smoothly from 0.4 s before the card
     roll_fade: 0.5           # ... over 0.5 s, ending before the sample's late thunder burst, so the
     roll_under_card: 1.0     # card's swell takes over with no hit (Naresh, 22 Dec 2026: "should be smooth")
-    music_fade_lead: 0.4     # the background music fades out from 0.4 s before the card ...
-    music_fade: 0.55         # ... over 0.55 s (a track's beat must never land on the card)
+    music_fade_lead: 0.8     # the background music fades out from the closing strike (0.8 s before the card) ...
+    music_fade: 0.5          # ... over 0.5 s (no beat of the track may land on the ending)
   lantern:                   # Naresh, 22 Dec 2026: the flame moves "softly, not too much"
     show: true
     sway_px: 3.5             # flame tip sways at most this far (wick stays put)

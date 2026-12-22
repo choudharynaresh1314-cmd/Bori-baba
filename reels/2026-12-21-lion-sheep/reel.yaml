@@ -3,6 +3,7 @@ title: "Lion and sheep (full reel)"
 clip: clip.mp4               # ElevenLabs node vbX9vZiC3E3wadUU2y9Q, generation mZ81lIyvMURaftIDThsh
 words: words.json            # voice take yHx3p6WATBtbDFpd0wtP (+ Hall echo LtRuwxwycWnTgzxmvWO0)
 intro: 0
+cuts: [[13.40, 13.96]]       # Naresh, 22 Dec 2026: "बेटा" removed (13.40 = ब closure, 13.96 = end of टा)
 trim: true                   # Naresh: exactly the dialogue, no pause before or after
 storm: true
 living_sky: true

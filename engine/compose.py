@@ -26,6 +26,7 @@ reel.yaml (kind: avatar), content only:
   music: <file in brand/music/library>
   music_start: 10             # seconds into the track
   end_card: false
+  cuts: [[13.40, 13.96]]      # optional: remove stretches of the clip (seconds), e.g. a word (engine/cut.py)
   trim: true                  # cut the clip to the dialogue: starts on the first word, ends just
                               # after the last one (Naresh: no pauses before or after)
   flashes: [[5.9, 1.0], [12.4, 0.8]]   # optional: [time s, strength] of each lightning strike
@@ -55,7 +56,7 @@ from lantern import LanternFlame   # noqa: E402
 
 SR = 44100
 KEYS = {'kind', 'title', 'clip', 'words', 'intro', 'storm', 'living_sky', 'music', 'music_start', 'end_card',
-        'caption', 'hashtags', 'notes', 'flashes', 'trim', 'end_strike'}
+        'caption', 'hashtags', 'notes', 'flashes', 'trim', 'end_strike', 'cuts'}
 
 
 def load(folder):
@@ -255,6 +256,13 @@ def compose(folder, preview=False):
         print(f'  word timings shifted by {shift:+.2f} s to match the clip audio')
         for w in words:
             w['start'] += shift; w['end'] += shift
+    moved = lambda t: t
+    if reel.get('cuts'):                                 # Naresh, 22 Dec 2026: remove a word smoothly
+        from cut import apply_cuts
+        frames, voice, words, moved = apply_cuts(frames, voice, words, reel['cuts'], fps, SR)
+        clip_dur = len(frames) / fps
+        total = intro + clip_dur + end_s
+        nF = int(round(total * fps))
     if reel.get('trim'):
         head, tail = av.get('trim_head', 0.04), av.get('trim_tail', 0.35)
         if reel.get('end_strike'):                   # with an end card the card takes over sooner
@@ -284,7 +292,7 @@ def compose(folder, preview=False):
     sp = np.concatenate([mixb[int(a * SR):int(b * SR)] for a, b in spans]) if spans else mixb
     v_db = 20 * np.log10(np.sqrt(np.mean(sp ** 2)) + 1e-9)          # Baba's speaking level
     rel = lambda y, db: 10 ** ((v_db + db - 20 * np.log10(np.sqrt(np.mean(y ** 2)) + 1e-9)) / 20)
-    flashes = [tuple(x) for x in reel.get('flashes', [])]
+    flashes = [(moved(x[0]), x[1]) for x in reel.get('flashes', [])]   # clip times -> after any cut
     if reel.get('end_strike'):                       # Naresh, 22 Dec 2026: a strike when he finishes
         flashes.append((speech_end + av.get('end_strike_after', 0.2), 1.0))
     if storm:
@@ -327,8 +335,11 @@ def compose(folder, preview=False):
             if d < 0:
                 th_y, d = th_y[-d:], 0
             seg = th_y[:max(0, n - d)]
-            if inside or after:
-                duck = 1 - av['strike_duck'] * env_w[d:d + len(seg)]
+            if inside or after:                                   # the crack may sound in a short pause,
+                ew = env_w[d:d + len(seg)]                        # but the roll after it stays under the
+                late = np.arange(len(seg)) > int((pre + 0.6) * SR)   # bridged speech envelope, so it
+                ew = np.where(late, np.maximum(ew, env[d:d + len(seg)]), ew)   # never pops up between words
+                duck = 1 - av['strike_duck'] * ew
             else:
                 duck = 1 - 0.7 * env[d:d + len(seg)]              # never fights the voice
             if after and end_s:                                   # the end card's sound takes over:

@@ -158,6 +158,15 @@ script, and once he has approved it and sent the audio, make the video.
    smaller than 26, Naresh 22 Dec 2026);
    2.8 s, starting 1 s after his last word when there's a closing strike. YAML: never name a
    switch `on:` (YAML reads it as true); use `show:`.
+   **Removing a word** (Naresh, 22 Dec 2026: "remove that word beta smoothly"): `cuts: [[a, b]]` in
+   reel.yaml (clip seconds, engine/cut.py) drops that stretch of picture and voice, hides the jump
+   with a 5-frame optical-flow morph and joins the voice with a 40 ms crossfade; later words and
+   flashes move earlier. Pick a and b from the voice itself, in dips (a stop closure like the "ब"
+   before बेटा, the end of the word's last vowel), never from words.json: ElevenLabs' word times can
+   be off by ~0.4 s in Hindi (the lion take's इसलिए was timed at 12.54 s but starts at 12.93 s).
+   Give the word before the punctuation of the removed one ("इसलिए,"). A strike's roll stays under
+   the bridged speech envelope after its crack, so it can't pop up in a new pause, and the music
+   leaves with the closing strike.
    Motion prompt that worked (lion reel): head slightly down at first, slowly rises while he speaks,
    one small slow left-hand gesture midway, then back to the calm pose; static camera.
 4. QA the check sheet (captions off the mouth, sky flash only in the sky), then deliver as below.
