@@ -110,6 +110,9 @@ script, and once he has approved it and sent the audio, make the video.
 6. Save: commit the reel folder (reel.yaml + audio; `output/` is not committed) and push to `main`.
 
 ## Finishing an avatar clip (engine/compose.py, the main path since 21 Dec 2026)
+**Quality bar:** `reels/2026-12-21-lion-sheep` (Naresh approved it as the first finished reel,
+22 Dec 2026: "very good, first video is done"). Every new avatar reel matches its look, sound,
+pacing, corner mark and end card; when unsure, render or inspect it and copy its choices.
 1. Scene: the master as reference in an image model (Nano Banana 3, 9:16, 2K: real charge about
    230 credits, half the estimate), then check it against `character/prompt.md`. A 9:16 image
    gives a 9:16 clip. Talking video: `heygen-avatar6-turbo` from that image + the echoed voice.
